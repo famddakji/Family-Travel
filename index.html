@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>가족 여행지 체크리스트</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap">
+<style>
+/* VOICE everyday: 친구가 같이 골라주는 듯 다정하고 가볍게
+   IDEA 공항 체크인 카운터. 체크리스트가 체크인 양식, 결과가 탑승권으로 찍혀 나옴
+   PICTURE 실시간으로 바뀌는 큰 탑승권 (ICN → 추천지 공항코드, 일치도, 1인 비용)
+   COLOUR 흰 바탕, 코럴 레드 지배색, 하늘색 보조, 해바라기 노랑 포인트
+   TYPE Do Hyeon (제목·탑승권 숫자) + Pretendard (본문)
+   LAYOUT 노트북: 코럴 띠 제목 아래 왼쪽 체크리스트, 오른쪽 고정 탑승권 / 폰: 제목, 탑승권 미니바, 체크리스트, 결과 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16120f);--ink:light-dark(#1d1916,#f5eee8);--mute:light-dark(#6d635b,#b5aaa1);--coral:light-dark(#ff5b3a,#ff6b4d);--coralD:light-dark(#d9401f,#ff8a70);--sky:light-dark(#2d6be0,#7aa6ff);--skyL:light-dark(#e8f0ff,#1c2740);--sun:#ffcf3d;--paper:light-dark(#fff7ee,#241d18);--line:light-dark(#eadfd4,#3a302a);--chip:light-dark(#faf6f2,#1f1a16)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+.band{padding-block:clamp(24px,4vw,48px);padding-inline:max(5vw,16px)}
+.top{background:var(--coral);color:#fff;position:relative;overflow:hidden}
+.top svg.trail{position:absolute;right:-20px;top:0;height:100%;width:min(460px,42vw);opacity:.9;pointer-events:none}
+@media(max-width:600px){.top svg.trail{width:55vw;height:60%;opacity:.45}}
+.top h1{font:400 clamp(34px,6vw,52px)/1.05 "Do Hyeon",Pretendard,sans-serif;letter-spacing:-.02em;margin:0 0 10px;position:relative;text-wrap:balance}
+.top p{margin:0;font-size:17px;max-width:34em;position:relative;opacity:.95}
+.wrap{max-width:1240px;margin:0 auto}
+.grid{max-width:760px}
+.gobar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 16px}
+.go{font:400 22px/1 "Do Hyeon",Pretendard,sans-serif;background:var(--coral);color:#fff;border:0;border-radius:14px;padding:16px 32px;min-height:56px;cursor:pointer}
+.go:hover{background:var(--coralD)}
+.go:disabled{background:var(--line);color:var(--mute);cursor:not-allowed}
+.go:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.go.back{width:100%;margin-top:20px}
+.hint{color:var(--mute);font-size:15px}
+.follow{margin-top:28px;padding:22px 20px;border-radius:18px;background:var(--paper);text-align:center}
+.follow p{margin:0 0 12px;font:400 22px/1.2 "Do Hyeon",Pretendard,sans-serif}
+.fbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:12px 26px;border-radius:14px;background:linear-gradient(90deg,#f58529,#dd2a7b 55%,#8134af);color:#fff;font-weight:700;font-size:17px;text-decoration:none}
+.fbtn svg{width:22px;height:22px}
+.fbtn:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+@media(max-width:600px){.fbtn{width:100%}}
+[hidden]{display:none!important}
+.q{border:0;margin:0 0 30px;padding:0}
+.q legend{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:0;margin-bottom:12px}
+.q legend b{font:400 26px/1.1 "Do Hyeon",Pretendard,sans-serif}
+.q legend span{color:var(--mute);font-size:14px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{position:relative}
+.opt input{position:absolute;opacity:0;width:1px;height:1px}
+.opt label{display:flex;align-items:center;gap:10px;min-height:46px;padding:10px 16px 10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--chip);cursor:pointer;font-size:16px;transition:border-color .15s,background .15s}
+.opt label:hover{border-color:var(--coral)}
+.opt .box{flex:none;width:22px;height:22px;border:2px solid var(--line);border-radius:6px;display:grid;place-items:center;background:var(--bg)}
+.opt input[type=radio]+label .box{border-radius:50%}
+.opt .box svg{width:14px;height:14px;opacity:0}
+.opt input:checked+label{border-color:var(--coral);background:color-mix(in srgb,var(--coral) 10%,var(--bg))}
+.opt input:checked+label .box{background:var(--coral);border-color:var(--coral)}
+.opt input:checked+label .box svg{opacity:1}
+.opt input:focus-visible+label{outline:3px solid var(--sky);outline-offset:2px}
+.reset{font:inherit;font-size:15px;background:none;border:1.5px solid var(--line);color:var(--ink);border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer}
+.reset:hover{border-color:var(--ink)}
+.pass{display:grid;grid-template-columns:minmax(0,1fr) 130px;background:var(--paper);border-radius:20px;box-shadow:0 1px 0 var(--line),0 10px 24px -14px rgba(60,30,10,.35);overflow:hidden;position:relative}
+.pass .main{padding:18px 22px 20px}
+.pass .head{display:flex;justify-content:space-between;align-items:center;background:var(--sky);color:#fff;margin:-18px -22px 16px;padding:10px 22px;font-size:14px;font-weight:600}
+.route{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px}
+.code{font:400 clamp(44px,7vw,64px)/1 "Do Hyeon",Pretendard,sans-serif;letter-spacing:-.01em}
+.code.to{color:var(--coral)}
+.route small{display:block;color:var(--mute);font-size:13px;margin-top:4px}
+.route .to-w{text-align:right}
+.plane{height:2px;background:repeating-linear-gradient(90deg,var(--mute) 0 6px,transparent 6px 12px);position:relative}
+.plane svg{position:absolute;left:50%;top:50%;width:28px;height:28px;transform:translate(-50%,-50%);fill:var(--sky);transition:left .6s ease}
+.dest{font:400 30px/1.1 "Do Hyeon",Pretendard,sans-serif;margin:16px 0 4px}
+.pitch{margin:0;color:var(--mute);font-size:15px}
+.meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px;border-top:1.5px dashed var(--line);padding-top:12px}
+.meta div{font-size:13px;color:var(--mute)}
+.meta b{display:block;font-size:17px;color:var(--ink);white-space:nowrap}
+.stub{border-left:2px dashed var(--line);padding:18px 14px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;background:color-mix(in srgb,var(--sun) 22%,var(--paper))}
+.stub .pct{font:400 46px/1 "Do Hyeon",Pretendard,sans-serif;color:var(--coralD)}
+.stub small{font-size:13px;color:var(--mute)}
+.bars{display:flex;justify-content:center;gap:2px;height:46px;margin-top:10px}
+.bars i{display:block;width:3px;background:var(--ink);opacity:.8}
+.empty .code.to,.empty .dest{color:var(--mute)}
+.card{border:1.5px solid var(--line);border-radius:16px;padding:18px 20px;margin-top:16px}
+.card h3{font:400 22px/1.2 "Do Hyeon",Pretendard,sans-serif;margin:0 0 10px}
+.why{display:flex;flex-wrap:wrap;gap:6px}
+.why span{background:var(--skyL);color:var(--sky);font-size:14px;font-weight:600;border-radius:8px;padding:4px 10px}
+.spots{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.spots li{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;align-items:center}
+.ill{position:relative;width:76px;height:76px;border-radius:16px;overflow:hidden}
+.ill svg{display:block;width:100%;height:100%}
+.ill.day{background:linear-gradient(#8fd0ff,#dff2ff)}
+.ill.dusk{background:linear-gradient(#ff8a5c,#ffd88f)}
+.ill.night{background:linear-gradient(#1c2150,#4a3f86)}
+.ill.green{background:linear-gradient(#bfe9c8,#f1faea)}
+.ill.sea{background:linear-gradient(#7fd6e8,#e0f7fa)}
+.ill.cream{background:linear-gradient(#ffdcae,#fff4e4)}
+.ill.pink{background:linear-gradient(#ffc4d3,#fff0f4)}
+.ill.mint{background:linear-gradient(#bdeccf,#eefbf3)}
+.warn{background:color-mix(in srgb,var(--sun) 30%,var(--bg));border-radius:14px;padding:14px 18px;margin-top:16px;font-size:15px}
+.warn b{display:block;font-size:16px;margin-bottom:2px}
+.spots .n{position:absolute;left:5px;top:5px;width:22px;height:22px;border-radius:50%;background:var(--coral);color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center;box-shadow:0 0 0 2px #fff}
+.spots b{display:block}
+.spots p{margin:0;color:var(--mute);font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:8px 0;border-bottom:1px solid var(--line)}
+td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.sum td{border-bottom:0;font-weight:700;font-size:17px;padding-top:12px}
+tr.fam td{border-bottom:0;color:var(--coralD);font-weight:700;padding-top:0}
+.ppl{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;font-size:15px}
+.ppl button{font:inherit;width:44px;height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer;font-size:20px}
+.ppl output{min-width:3em;text-align:center;font-weight:700}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+.alts{display:grid;gap:8px}
+.alt{display:flex;align-items:center;gap:12px;width:100%;font:inherit;color:inherit;text-align:left;border:1.5px solid var(--line);background:var(--chip);border-radius:12px;padding:10px 14px;min-height:52px;cursor:pointer}
+.alt:hover{border-color:var(--sky)}
+.alt .c{font:400 22px/1 "Do Hyeon",Pretendard,sans-serif;color:var(--sky);width:2.4em}
+.alt .t{flex:1}
+.alt .p{font-weight:700;white-space:nowrap}
+.alt.on{border-color:var(--coral)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.copy{font:inherit;font-weight:700;background:var(--ink);color:var(--bg);border:0;border-radius:12px;padding:12px 18px;min-height:46px;cursor:pointer}
+.copy:focus-visible,.alt:focus-visible,.reset:focus-visible,.ppl button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+footer{border-top:1.5px solid var(--line);color:var(--mute);font-size:14px}
+footer a{color:var(--coralD);font-weight:700}
+@media(max-width:600px){.go{width:100%}}
+@media(max-width:420px){.pass{grid-template-columns:minmax(0,1fr) 92px}.pass .main{padding:16px 14px 18px}.pass .head{margin:-16px -14px 14px;padding:10px 14px}.stub .pct{font-size:34px}.meta{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.plane svg{transition:none}}
+</style>
+</head>
+<body>
+<header class="top band">
+  <svg class="trail" viewBox="0 0 520 220" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+    <path d="M60 210 C 160 190, 230 90, 330 90" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round" opacity=".7"/>
+    <circle cx="430" cy="60" r="70" fill="#ffcf3d" opacity=".9"/>
+    <circle cx="430" cy="60" r="70" fill="#fff" opacity=".18" transform="translate(-14 -14) scale(1)"/>
+    <g transform="translate(330 70) rotate(-12)"><path d="M0 8 L40 4 L58 -10 L64 -8 L54 6 L76 6 L84 -2 L88 0 L84 10 L88 20 L84 22 L76 14 L54 14 L64 28 L58 30 L40 16 L0 12 Z" fill="#fff"/></g>
+  </svg>
+  <div class="wrap">
+    <h1>엄마아빠랑<br>어디 가지?</h1>
+    <p>부모님 성향, 내 성향, 기간, 예산만 체크하면 우리 가족한테 맞는 나라와 대표 관광지, 대략적인 비용을 탑승권으로 뽑아줄게요.</p>
+  </div>
+</header>
+
+<main class="band">
+<div class="wrap grid">
+  <form id="f" autocomplete="off">
+    <fieldset class="q"><legend><b>1. 부모님 여행 성향</b><span>해당하는 거 다 체크</span></legend><div class="opts" id="o-par"></div></fieldset>
+    <fieldset class="q"><legend><b>2. 내 여행 성향</b><span>해당하는 거 다 체크</span></legend><div class="opts" id="o-me"></div></fieldset>
+    <fieldset class="q"><legend><b>3. 여행 기간</b><span>하나만</span></legend><div class="opts" id="o-dur"></div></fieldset>
+    <fieldset class="q"><legend><b>4. 여행 예산</b><span>1인 기준, 하나만</span></legend><div class="opts" id="o-bud"></div></fieldset>
+    <div class="gobar">
+      <button type="button" class="go" id="go" disabled>결과 보기</button>
+      <span class="hint" id="hint">4개 항목을 모두 체크하면 결과를 볼 수 있어요</span>
+    </div>
+    <button type="button" class="reset" id="again">체크 전부 지우기</button>
+  </form>
+
+  <section class="side" id="result" aria-live="polite" hidden>
+    <div class="pass" id="pass"></div>
+    <div id="detail"></div>
+    <button type="button" class="go back" id="back">다시 체크하기</button>
+    <div class="follow">
+      <p>가족 여행 정보가 더 필요하면</p>
+      <a class="fbtn" href="https://www.instagram.com/fam.ddakji?evlk=cGRhd2xyOHNkYXN5" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="#fff" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2" fill="#fff"/></svg>
+        @fam.ddakji 팔로우하기
+      </a>
+    </div>
+  </section>
+</div>
+</main>
+
+<footer class="band"><div class="wrap">만든 사람: 가족여행 코스 짜는 <a href="https://www.instagram.com/fam.ddakji/" target="_blank" rel="noopener">팸딱지 @fam.ddakji</a>. 비용은 2026년 기준 대략적인 시세라 실제 예약가와 달라요.</div></footer>
+
+<script>
+{
+const CHECK='<svg viewBox="0 0 14 14"><path d="M2 7.5 L5.5 11 L12 3.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const PAR=[['easy','많이 걷는 건 힘들어하세요'],['food','익숙한 음식이 좋대요 (향신료 X)'],['relax','휴양지에서 쉬는 걸 좋아하세요 (온천·리조트)'],['culture','유명 관광지·유적지 구경 좋아하세요'],['shop','쇼핑 좋아하세요'],['nature','산·호수 같은 자연 풍경 좋아하세요'],['short','비행기 오래 타는 건 싫대요'],['cool','더위에 약하세요']];
+const ME=[['photo','사진 스폿이 중요해요'],['foodie','맛집 탐방이 제일 좋아요'],['night','야경 보는 걸 좋아해요'],['act','액티비티·체험을 해보고 싶어요'],['cafe','카페에서 쉬는 시간이 필요해요'],['beach','바다·수영장에서 놀고 싶어요'],['move','편하게 이동하고 싶어요 (택시 부담 없음·대중교통 편리)']];
+const DUR=[['2박 3일',2],['3박 4일',3],['4박 5일',4],['5박 6일',5],['일주일 이상',6]];
+const BUD=[['70만원 이하',0,70],['70~120만원',70,120],['120~200만원',120,200],['200만원 이상',200,99999]];
+const LBL=Object.fromEntries([...PAR,...ME]);
+const D=[
+{c:'FUK',n:'일본 후쿠오카',fly:'1시간 20분',f:25,h:6,d:7,v:1,dur:[3,3,1,0],p:'짧게 다녀와도 아쉽지 않은 첫 가족 해외여행지',
+ t:{easy:3,food:3,relax:3,culture:2,shop:2,nature:2,short:3,cool:2,photo:2,foodie:3,night:1,act:1,cafe:3,beach:1},
+ s:[['다자이후 텐만구','학문의 신 신사. 참배길 따라 매화떡 먹으며 천천히 걷기 좋아요'],['유후인 온천 마을','당일치기 가능. 긴린코 호수 산책 + 료칸 온천으로 부모님 휴식'],['후쿠오카 타워·모모치 해변','해 질 녘 사진 스폿, 전망대에서 시내 야경'],['나카스 야타이 포장마차','강가 포장마차에서 라멘·꼬치. 짧게 맛보기 좋아요']]},
+{c:'KIX',n:'일본 오사카·교토',fly:'1시간 50분',f:30,h:7,d:9,v:1,dur:[2,3,3,1],p:'먹고 보고 사는 거 다 되는, 실패 없는 도시 여행',
+ t:{easy:1,food:3,relax:1,culture:3,shop:3,nature:1,short:3,cool:1,photo:3,foodie:3,night:2,act:3,cafe:2,beach:0},
+ s:[['교토 기요미즈데라·아라시야마','전통 거리와 대나무숲. 부모님이 제일 좋아하시는 코스'],['오사카성 공원','성 앞 정원 산책, 천수각 전망'],['도톤보리','글리코 간판 앞 사진 + 타코야키·오코노미야키'],['유니버설 스튜디오 재팬','액티비티 좋아하면 하루 추가. 부모님은 쉬는 날로']]},
+{c:'TPE',n:'대만 타이베이',fly:'2시간 30분',f:35,h:6,d:6,v:1,dur:[2,3,3,1],p:'가깝고 저렴한데 야시장·천등·온천까지 골고루',
+ t:{easy:2,food:2,relax:2,culture:2,shop:1,nature:2,short:2,cool:0,photo:3,foodie:3,night:3,act:1,cafe:2,beach:0},
+ s:[['스펀 천등 날리기','가족 소원 적어서 날리는 체험, 사진 남기기 최고'],['지우펀 옛거리','홍등 켜진 계단 골목 야경. 계단 많으니 천천히'],['타이베이 101','전망대 + 딘타이펑 샤오롱바오로 무난한 한 끼'],['베이터우 온천','시내에서 MRT로 가는 온천 마을, 쉬는 반나절용']]},
+{c:'HKG',n:'홍콩·마카오',fly:'3시간 50분',f:40,h:10,d:9,v:1,dur:[1,3,3,1],p:'야경과 도시 감성, 페리 한 번이면 마카오까지',
+ t:{easy:1,food:2,relax:0,culture:2,shop:3,nature:1,short:2,cool:0,photo:3,foodie:2,night:3,act:1,cafe:2,beach:0},
+ s:[['빅토리아 피크','피크트램 타고 올라가 홍콩 대표 야경'],['스타페리·심포니 오브 라이트','저녁 8시 레이저쇼, 페리 타고 바다 위에서 보기'],['마카오 세나도 광장·성 바울 성당','포르투갈풍 거리 산책, 에그타르트 필수'],['코타이 호텔 거리','에펠탑·워터쇼 등 걷지 않고 즐기는 실내 볼거리']]},
+{c:'DAD',n:'베트남 다낭',fly:'4시간 30분',f:40,h:6,d:5,v:1,dur:[0,2,3,2],p:'리조트에서 쉬고 반나절씩만 나가는 여유 일정',
+ t:{easy:2,food:2,relax:3,culture:2,shop:1,nature:2,short:1,cool:0,photo:3,foodie:1,night:1,act:2,cafe:2,beach:3},
+ s:[['바나힐 골든브릿지','손 모양 다리, 케이블카로 올라가서 걷기 부담 적어요'],['호이안 올드타운','등불 야경 + 투본강 소원등 띄우기'],['코코넛 바구니배','빙글빙글 도는 바구니배 체험, 부모님 반응 최고'],['미케 비치','리조트 수영장과 바다에서 오후 휴식']]},
+{c:'BKK',n:'태국 방콕',fly:'5시간 50분',f:45,h:5,d:6,v:0,dur:[0,2,3,2],p:'마사지·사원·쇼핑몰, 가성비로 호텔 등급 올리기 좋아요',
+ t:{easy:1,food:1,relax:2,culture:3,shop:3,nature:0,short:1,cool:0,photo:2,foodie:3,night:3,act:1,cafe:3,beach:0},
+ s:[['왕궁·왓 아룬','화려한 사원. 덥기 때문에 오전에 짧게'],['아이콘시암','강변 대형 쇼핑몰, 실내라 더위 피하기 좋아요'],['짜오프라야 디너 크루즈','배 타고 야경 보며 저녁'],['타이 마사지','하루 한 번 1~2시간, 부모님 피로 회복용']]},
+{c:'SIN',n:'싱가포르',fly:'6시간 30분',f:60,h:13,d:10,v:0,dur:[0,1,3,2],p:'깨끗하고 안전, 대중교통이 편해서 동선 짜기 쉬워요',
+ t:{easy:3,food:2,relax:2,culture:1,shop:3,nature:2,short:0,cool:0,photo:3,foodie:2,night:3,act:2,cafe:2,beach:1},
+ s:[['가든스 바이 더 베이','슈퍼트리 쇼와 실내 냉방 식물원(클라우드 포레스트)'],['마리나베이 샌즈','스펙트라 분수쇼 무료 관람, 야경 명소'],['센토사 섬','케이블카, 해변, 유니버설 스튜디오'],['호커센터','치킨라이스·사테로 저렴하고 익숙한 한 끼']]},
+{c:'GUM',n:'괌',fly:'4시간 30분',f:55,h:14,d:10,v:0,dur:[0,2,3,2],p:'호텔 앞이 바다, 렌터카로 걷지 않는 휴양',
+ t:{easy:3,food:2,relax:3,culture:0,shop:2,nature:2,short:1,cool:0,photo:2,foodie:1,night:0,act:3,cafe:1,beach:3},
+ s:[['투몬 비치','호텔 바로 앞 얕은 바다, 스노클링'],['사랑의 절벽','전망대에서 바다 절경 사진'],['돌핀 크루즈','돌고래 보고 바다 수영, 부모님도 배 위에서 편하게'],['마이크로네시아 몰·T 갤러리아','쇼핑 + 실내 휴식']]},
+{c:'CTS',n:'일본 삿포로·홋카이도',fly:'3시간',f:45,h:8,d:9,v:0,dur:[1,3,3,2],p:'시원한 날씨, 온천, 해산물. 더위 싫은 부모님께',
+ t:{easy:2,food:3,relax:3,culture:1,shop:2,nature:3,short:2,cool:3,photo:3,foodie:3,night:1,act:2,cafe:2,beach:0},
+ s:[['오타루 운하','운하 산책 + 오르골당, 해산물 덮밥'],['비에이·후라노','여름 꽃밭, 겨울 설경. 버스 투어로 편하게'],['노보리베츠 온천','지옥계곡 산책 후 료칸 온천'],['삿포로 맥주 박물관','징기스칸 양고기 구이로 저녁']]},
+{c:'ZRH',n:'스위스',fly:'13시간 이상',f:150,h:15,d:18,v:0,dur:[0,0,1,3],p:'한 번은 꼭 보여드리고 싶은 알프스, 기차로 편하게',
+ t:{easy:2,food:1,relax:2,culture:2,shop:1,nature:3,short:0,cool:3,photo:3,foodie:1,night:0,act:2,cafe:2,beach:0},
+ s:[['융프라우요흐','산악열차로 올라가는 유럽 최고 높이 기차역'],['루체른 카펠교·호수','유람선 타고 호수 한 바퀴'],['체르마트 마테호른','고르너그라트 열차로 앉아서 보는 설산'],['골든패스 열차','창밖 풍경이 관광, 걷지 않아도 되는 이동']]},
+{c:'CDG',n:'프랑스 파리',fly:'14시간',f:140,h:15,d:15,v:0,dur:[0,0,1,3],p:'부모님께 한 번은 보여드리고 싶은 에펠탑과 미술관',
+ t:{easy:1,food:1,relax:0,culture:3,shop:3,nature:1,short:0,cool:2,photo:3,foodie:2,night:3,act:1,cafe:3,beach:0},
+ s:[['에펠탑·센강 유람선','바토무슈 타고 앉아서 보는 파리 야경, 정각마다 에펠탑 반짝임'],['루브르 박물관','모나리자 중심으로 2~3시간만 짧게 보기'],['베르사유 궁전','거울의 방과 정원. 정원은 꼬마기차로 돌면 편해요'],['몽마르트르 언덕','사크레쾨르 성당 앞에서 시내 전망, 화가 광장 구경']]},
+{c:'FCO',n:'이탈리아 로마·피렌체',fly:'14시간',f:140,h:13,d:14,v:0,dur:[0,0,1,3],p:'파스타·피자라 입맛 걱정 적은 역사 여행',
+ t:{easy:0,food:3,relax:1,culture:3,shop:2,nature:2,short:0,cool:1,photo:3,foodie:3,night:2,act:1,cafe:2,beach:1},
+ s:[['콜로세움·포로 로마노','고대 로마 유적. 돌길이 많아서 편한 신발 필수'],['바티칸 박물관·성 베드로 대성당','줄이 길어서 시간 지정 예약이나 가이드 투어 추천'],['피렌체 두오모·미켈란젤로 광장','해 질 녘 광장에서 보는 피렌체 전경'],['토스카나 소도시 차량 투어','시에나·산지미냐노를 차로 돌아서 걷기 부담이 적어요']]},
+{c:'BCN',n:'스페인 바르셀로나·마드리드',fly:'14시간 30분',f:135,h:12,d:13,v:0,dur:[0,0,1,3],p:'가우디 건축과 해산물 빠에야, 늦은 저녁 야경까지',
+ t:{easy:1,food:2,relax:1,culture:3,shop:2,nature:1,short:0,cool:0,photo:3,foodie:3,night:3,act:1,cafe:2,beach:2},
+ s:[['사그라다 파밀리아','스테인드글라스 빛이 예쁜 오후 시간대 예약 추천'],['구엘 공원','모자이크 벤치 포토존, 언덕이라 택시로 위쪽 입구까지'],['고딕 지구·보케리아 시장','골목 산책 + 시장에서 과일·하몽 맛보기'],['플라멩코 공연','앉아서 보는 저녁 공연, 부모님 반응 좋은 체험']]},
+{c:'PRG',n:'체코 프라하',fly:'13시간',f:130,h:9,d:9,v:0,dur:[0,0,1,3],p:'동화 같은 야경 도시, 서유럽보다 물가 부담이 적어요',
+ t:{easy:2,food:2,relax:2,culture:3,shop:1,nature:2,short:0,cool:2,photo:3,foodie:2,night:3,act:1,cafe:3,beach:0},
+ s:[['프라하성·카를교','블타바강 다리 위에서 보는 프라하 야경'],['구시가지 광장·천문시계','정각마다 인형이 움직이는 천문시계 구경'],['체스키크룸로프','강이 감싸 도는 빨간 지붕 마을, 당일치기 가능'],['카를로비바리 온천','온천수를 컵으로 마시며 걷는 온천 마을']]},
+{c:'VIE',n:'오스트리아 빈·할슈타트',fly:'12시간',f:135,h:13,d:13,v:0,dur:[0,0,1,3],p:'궁전과 음악, 호수 마을까지 우아하게',
+ t:{easy:2,food:2,relax:2,culture:3,shop:1,nature:3,short:0,cool:2,photo:3,foodie:2,night:2,act:1,cafe:3,beach:0},
+ s:[['쇤브룬 궁전','합스부르크 여름 궁전과 정원'],['할슈타트','호수 마을 엽서 사진 스폿. 투어 버스로 편하게'],['잘츠부르크','모차르트의 도시, 미라벨 정원 산책'],['빈 국립오페라 공연','앉아서 즐기는 클래식·오페라 공연']]},
+{c:'LHR',n:'영국 런던',fly:'14시간 30분',f:150,h:18,d:17,v:0,dur:[0,0,1,3],p:'근위병·빅벤·뮤지컬, 볼거리가 끝없는 도시',
+ t:{easy:1,food:1,relax:0,culture:3,shop:3,nature:1,short:0,cool:2,photo:3,foodie:1,night:3,act:3,cafe:3,beach:0},
+ s:[['빅벤·런던아이','대관람차 캡슐에 앉아서 보는 런던 전경'],['타워브리지','템스강 다리와 런던탑, 해 질 녘 산책'],['버킹엄 궁전 근위병 교대식','빨간 제복 근위병 행진, 오전 일찍 자리 잡기'],['웨스트엔드 뮤지컬','라이온킹·오페라의 유령 등 앉아서 보는 공연']]},
+{c:'BUD',n:'헝가리 부다페스트',fly:'12시간 30분',f:125,h:9,d:10,v:0,dur:[0,0,1,3],p:'유럽 최고 야경과 온천, 가성비까지',
+ t:{easy:2,food:2,relax:3,culture:3,shop:1,nature:1,short:0,cool:1,photo:3,foodie:2,night:3,act:1,cafe:2,beach:0},
+ s:[['국회의사당 야경','강 건너에서 보는 황금빛 국회의사당'],['도나우강 야경 유람선','배에 앉아서 보는 부다페스트 야경'],['세체니 온천','노란 궁전 같은 야외 온천, 부모님 최애 코스'],['어부의 요새','하얀 성벽 전망대에서 도나우강 전망']]},
+{c:'LIS',n:'포르투갈 리스본·포르투',fly:'15시간 (경유)',f:130,h:10,d:11,v:0,dur:[0,0,1,3],p:'해산물과 에그타르트, 노란 트램의 언덕 도시',
+ t:{easy:0,food:3,relax:1,culture:2,shop:1,nature:2,short:0,cool:1,photo:3,foodie:3,night:2,act:1,cafe:2,beach:2},
+ s:[['리스본 28번 트램','노란 트램 타고 언덕 골목 구경, 걷기 대신 트램'],['벨렝탑·제로니모스 수도원','대항해 시대 건축, 원조 에그타르트 가게 근처'],['포르투 동 루이스 1세 다리','강변 와인 창고 거리와 해 질 녘 다리'],['신트라 페나 궁전','알록달록 산 위의 궁전, 셔틀버스로 올라가요']]},
+{c:'HNL',n:'미국 하와이',fly:'8시간 30분',f:110,h:20,d:14,v:0,dur:[0,1,3,3],p:'휴양·쇼핑·자연을 한 번에, 렌터카로 편하게 다녀요',
+ t:{easy:3,food:2,relax:3,culture:1,shop:3,nature:3,short:1,cool:1,photo:3,foodie:2,night:1,act:3,cafe:2,beach:3},
+ s:[['와이키키 비치','호텔 앞 바다에서 수영하고 해변 산책'],['쿠알로아 랜치','영화 촬영지 계곡을 차량 투어로 편하게'],['하나우마 베이','물고기 많은 얕은 바다 스노클링'],['알라모아나 센터','대형 쇼핑몰, 푸드코트에 익숙한 음식도 많아요']]},
+{c:'LAX',n:'미국 서부 (LA·라스베이거스)',fly:'11시간',f:130,h:16,d:16,v:0,dur:[0,0,1,3],p:'그랜드캐니언 대자연과 화려한 쇼를 한 번에',
+ t:{easy:1,food:2,relax:1,culture:1,shop:3,nature:3,short:0,cool:0,photo:3,foodie:2,night:3,act:3,cafe:2,beach:2},
+ s:[['그랜드캐니언','투어 버스나 경비행기로, 전망대에서 보는 협곡'],['라스베이거스 스트립','분수쇼·호텔 쇼 관람, 저녁 산책'],['그리피스 천문대','LA 야경과 할리우드 사인 사진 스폿'],['산타모니카 비치','피어 놀이공원과 해 질 녘 바다']]},
+{c:'YVR',n:'캐나다 밴쿠버·로키',fly:'10시간',f:130,h:15,d:14,v:0,dur:[0,0,1,3],p:'에메랄드 호수와 시원한 공기, 차 타고 보는 절경',
+ t:{easy:2,food:2,relax:2,culture:1,shop:1,nature:3,short:0,cool:3,photo:3,foodie:2,night:1,act:2,cafe:3,beach:0},
+ s:[['레이크 루이스·모레인 호수','로키 대표 호수, 주차장에서 가까워 걷기 적어요'],['밴프 곤돌라·어퍼 핫스프링스','곤돌라로 산 정상 전망 후 노천 온천'],['밴쿠버 스탠리 파크','자전거나 차로 도는 바닷가 공원'],['그랜빌 아일랜드','퍼블릭 마켓에서 해산물·간식 구경']]},
+{c:'SYD',n:'호주 시드니',fly:'10시간 30분',f:120,h:15,d:13,v:0,dur:[0,1,3,3],p:'한국과 계절이 반대라 겨울에 가면 여름 바다',
+ t:{easy:2,food:2,relax:2,culture:1,shop:2,nature:3,short:0,cool:1,photo:3,foodie:2,night:3,act:2,cafe:3,beach:3},
+ s:[['오페라하우스·하버브리지','페리 타고 바다에서 보는 시드니 대표 풍경'],['블루마운틴','시닉월드 케이블카로 걷지 않고 보는 협곡'],['본다이 비치','해안 산책로와 바닷가 카페'],['달링하버','저녁 야경과 레스토랑, 주말 불꽃놀이']]},
+{c:'AKL',n:'뉴질랜드',fly:'11시간 30분',f:140,h:15,d:14,v:0,dur:[0,0,1,3],p:'차로 달리며 보는 호수와 설산, 별이 쏟아지는 밤',
+ t:{easy:2,food:2,relax:2,culture:0,shop:1,nature:3,short:0,cool:3,photo:3,foodie:1,night:2,act:3,cafe:2,beach:1},
+ s:[['밀포드 사운드 크루즈','배 위에서 앉아서 보는 피오르드 폭포 절경'],['퀸스타운 곤돌라','곤돌라로 올라가 와카티푸 호수 전망'],['테카포 호수','선한 목자의 교회와 밤하늘 별 보기'],['호비튼 영화 촬영지','영화 속 마을 투어, 길이 평탄해서 걷기 편해요']]},
+{c:'PVG',n:'중국 상하이',fly:'2시간',f:30,h:9,d:8,v:0,dur:[3,3,1,0],p:'2시간 비행, 주말에 다녀오는 야경·맛집 도시',
+ w:'중국은 비자 정책이 자주 바뀌어요. 출발 전 무비자 입국 가능 여부를 꼭 확인하세요.',
+ t:{easy:2,food:1,relax:1,culture:2,shop:3,nature:0,short:3,cool:1,photo:3,foodie:3,night:3,act:1,cafe:3,beach:0},
+ s:[['와이탄 야경','강 건너 푸둥 빌딩숲 야경, 유람선으로 보면 편해요'],['예원·예원상가','전통 정원 구경 + 샤오롱바오 맛보기'],['동방명주 전망대','상하이 대표 타워, 유리 바닥 전망'],['주가각 수향마을','운하 따라 나룻배 타는 물의 마을, 반나절 코스']]},
+{c:'DYG',n:'중국 장가계',fly:'3시간',f:45,h:7,d:8,v:0,dur:[0,3,3,1],p:'케이블카·엘리베이터로 오르는 절경, 효도여행 단골',
+ w:'중국은 비자 정책이 자주 바뀌어요. 출발 전 무비자 입국 가능 여부를 꼭 확인하세요. 현지 음식이 매운 편이라 한식당이 포함된 일정이 편해요.',
+ t:{easy:2,food:1,relax:0,culture:1,shop:0,nature:3,short:2,cool:1,photo:3,foodie:0,night:0,act:2,cafe:0,beach:0},
+ s:[['천문산','긴 케이블카와 절벽 유리잔도, 천문동 999계단은 에스컬레이터로'],['원가계·백룡 엘리베이터','절벽 엘리베이터로 올라가 보는 기암 봉우리'],['천자산','케이블카로 오르는 봉우리 숲 전망'],['보봉호 유람선','산속 호수에서 배 타고 쉬어가는 코스']]},
+{c:'IST',n:'튀르키예 (터키)',fly:'11시간 30분',f:120,h:10,d:10,v:0,dur:[0,0,1,3],p:'열기구와 모스크, 동서양이 섞인 풍경',
+ t:{easy:1,food:2,relax:2,culture:3,shop:2,nature:3,short:0,cool:1,photo:3,foodie:2,night:2,act:3,cafe:2,beach:1},
+ s:[['카파도키아 열기구','새벽 열기구에서 보는 기암 지대 일출'],['이스탄불 아야소피아·블루모스크','동서양이 섞인 대표 건축, 가까이 붙어 있어요'],['파묵칼레','하얀 석회층 온천에 발 담그기'],['보스포루스 크루즈','유럽과 아시아 사이 바다를 배로 건너기']]},
+{c:'MYJ',n:'일본 마쓰야마',fly:'1시간 30분',f:30,h:7,d:8,v:0,dur:[3,3,1,0],p:'3천 년 온천 마을에서 느긋하게, 붐비지 않는 소도시',
+ t:{easy:3,food:3,relax:3,culture:3,shop:0,nature:2,short:3,cool:2,photo:2,foodie:2,night:1,act:1,cafe:2,beach:1},
+ s:[['도고 온천 본관','오래된 목조 온천 건물, 근처 료칸에서 하룻밤'],['마쓰야마성','로프웨이로 올라가는 산 위의 성, 시내 전망'],['봇짱 열차','증기기관차 모양 꼬마 열차로 시내 한 바퀴'],['시마나미 카이도','섬과 섬을 잇는 다리, 차로 달리며 보는 바다']]},
+{c:'TAK',n:'일본 다카마쓰',fly:'1시간 30분',f:30,h:7,d:8,v:0,dur:[3,3,1,0],p:'정원·예술섬·우동, 사진과 먹방이 다 되는 소도시',
+ t:{easy:2,food:3,relax:2,culture:2,shop:0,nature:2,short:3,cool:2,photo:3,foodie:3,night:0,act:2,cafe:3,beach:2},
+ s:[['리쓰린 공원','소나무 정원에서 나룻배 타기, 평지라 걷기 편해요'],['나오시마 예술섬','페리 타고 가는 섬, 바닷가 노란 호박 조형물'],['사누키 우동 투어','쫄깃한 우동, 부모님 입맛에 딱'],['고토히라궁','신사 참배길, 계단이 많아서 부모님은 중간까지만']]},
+{c:'KOJ',n:'일본 가고시마',fly:'1시간 30분',f:32,h:7,d:8,v:0,dur:[3,3,1,0],p:'화산 보이는 바다 도시, 모래찜질과 온천',
+ t:{easy:2,food:3,relax:3,culture:1,shop:1,nature:3,short:3,cool:0,photo:2,foodie:2,night:1,act:2,cafe:2,beach:2},
+ s:[['사쿠라지마','페리로 15분, 연기 나는 화산 전망대'],['이부스키 모래찜질','따뜻한 모래에 누워 찜질, 부모님 반응 최고'],['센간엔 정원','바다 건너 화산이 보이는 옛 영주의 정원'],['기리시마 온천','산속 온천 마을에서 료칸 휴식']]},
+{c:'FSZ',n:'일본 시즈오카',fly:'2시간',f:32,h:8,d:9,v:0,dur:[2,3,2,0],p:'후지산을 가까이서, 녹차밭과 온천까지',
+ t:{easy:2,food:3,relax:2,culture:1,shop:1,nature:3,short:3,cool:2,photo:3,foodie:2,night:0,act:1,cafe:2,beach:1},
+ s:[['후지산 전망 명소','맑은 날 아침 일찍 가면 선명한 후지산'],['미호노마쓰바라','소나무 해변 너머로 보이는 후지산'],['녹차밭','초록 녹차밭 사진 + 녹차 디저트'],['슈젠지 온천','대나무숲 산책길이 있는 조용한 온천 마을']]},
+{c:'TAO',n:'중국 칭다오',fly:'1시간 30분',f:25,h:6,d:6,v:0,dur:[3,3,1,0],p:'1시간 반 비행, 맥주와 해산물의 바닷가 도시',
+ w:'중국은 비자 정책이 자주 바뀌어요. 출발 전 무비자 입국 가능 여부를 꼭 확인하세요.',
+ t:{easy:2,food:2,relax:1,culture:1,shop:1,nature:1,short:3,cool:2,photo:2,foodie:3,night:2,act:1,cafe:2,beach:2},
+ s:[['칭다오 맥주 박물관','맥주 공장 견학 + 갓 뽑은 맥주 시음'],['잔교','바다 위로 뻗은 다리와 정자, 해 질 녘 산책'],['팔대관 유럽풍 거리','독일풍 건물이 남은 거리 사진 스폿'],['라오산','바닷가 산, 케이블카로 편하게 전망']]},
+{c:'KWL',n:'중국 계림',fly:'3시간 40분',f:45,h:6,d:7,v:0,dur:[0,3,3,1],p:'산수화 같은 봉우리 사이로 배 타고 흘러가는 여행',
+ w:'중국은 비자 정책이 자주 바뀌어요. 출발 전 무비자 입국 가능 여부를 꼭 확인하세요. 현지 음식이 매운 편이라 한식당이 포함된 일정이 편해요.',
+ t:{easy:2,food:1,relax:2,culture:1,shop:0,nature:3,short:1,cool:0,photo:3,foodie:0,night:2,act:2,cafe:0,beach:0},
+ s:[['리강 유람선','계림에서 양삭까지 배 위에서 보는 봉우리 절경'],['양삭 서가','저녁에 걷기 좋은 여행자 거리'],['인상 유삼저 공연','강과 산을 무대로 한 야외 공연'],['룽지 다랑논','산 전체가 계단식 논, 케이블카로 올라가요']]},
+{c:'XIY',n:'중국 시안',fly:'3시간',f:45,h:7,d:8,v:0,dur:[1,3,3,1],p:'병마용과 성벽, 역사 좋아하시는 부모님께',
+ w:'중국은 비자 정책이 자주 바뀌어요. 출발 전 무비자 입국 가능 여부를 꼭 확인하세요.',
+ t:{easy:1,food:1,relax:1,culture:3,shop:1,nature:0,short:2,cool:0,photo:3,foodie:2,night:3,act:1,cafe:1,beach:0},
+ s:[['병마용','진시황의 흙 병사 수천 명, 박물관 안이라 날씨 걱정 없어요'],['대안탑','당나라 탑과 저녁 분수쇼'],['시안 성벽','성벽 위를 자전거나 전동차로 한 바퀴'],['회족 거리 야시장','양꼬치·만두 먹으며 야시장 구경']]}
+];
+const MOVE={FUK:3,KIX:3,TPE:3,HKG:3,DAD:3,BKK:3,SIN:3,GUM:1,CTS:2,ZRH:3,CDG:2,FCO:1,BCN:2,PRG:2,HNL:1,LAX:0,YVR:1,SYD:2,AKL:0,VIE:3,LHR:2,BUD:2,LIS:2,PVG:3,DYG:1,IST:1,MYJ:2,TAK:1,KOJ:1,FSZ:1,TAO:2,KWL:1,XIY:2};
+/* 기간 적합도: 2박3일, 3박4일, 4박5일, 5박6일, 일주일 이상 */
+const FIT={FUK:[3,3,1,0,0],KIX:[2,3,3,1,0],TPE:[2,3,3,1,0],HKG:[1,3,3,1,0],DAD:[0,2,3,3,1],BKK:[0,2,3,3,1],SIN:[0,1,3,2,1],GUM:[0,2,3,2,1],CTS:[1,3,3,2,1],
+ZRH:[0,0,1,2,3],CDG:[0,0,1,2,3],FCO:[0,0,1,2,3],BCN:[0,0,1,2,3],PRG:[0,0,1,2,3],VIE:[0,0,1,2,3],LHR:[0,0,1,2,3],BUD:[0,0,1,2,3],LIS:[0,0,1,2,3],HNL:[0,1,3,3,2],LAX:[0,0,1,2,3],YVR:[0,0,1,2,3],SYD:[0,1,2,3,3],AKL:[0,0,1,2,3],IST:[0,0,1,2,3],
+PVG:[3,3,1,0,0],DYG:[0,3,3,1,0],MYJ:[3,3,1,0,0],TAK:[3,3,1,0,0],KOJ:[3,3,1,0,0],FSZ:[2,3,2,0,0],TAO:[3,3,1,0,0],KWL:[0,3,3,1,0],XIY:[1,3,3,1,0]};
+D.forEach(x=>{x.t.move=MOVE[x.c]??1;x.dur=FIT[x.c]});
+const RD='#e8412c',SU='#ffcf3d',SL='#5a6d96',SE='#2f8fd8',GR='#6fb36a',DK='#26305a';
+const G=c=>`<rect y="50" width="64" height="14" fill="${c}"/>`;
+const dome=c=>`<rect x="14" y="32" width="36" height="20" fill="#f3e3c3"/><path d="M19 33 Q32 6 45 33Z" fill="${c}"/><rect x="30" y="8" width="4" height="7" fill="${c}"/><path d="M28 52 V43 a4 4 0 0 1 8 0 V52Z" fill="#8a6a3a"/><rect x="18" y="38" width="4" height="8" fill="#c9a46a"/><rect x="42" y="38" width="4" height="8" fill="#c9a46a"/>`+G(GR);
+const ART={
+eiffel:`<circle cx="32" cy="34" r="22" fill="${SU}" opacity=".15"/><path d="M32 6 L35 26 L44 52 H38 Q32 40 26 52 H20 L29 26Z" fill="#f0b648"/><rect x="25" y="34" width="14" height="3" fill="#f0b648"/><rect x="28" y="24" width="8" height="2.5" fill="#f0b648"/><circle cx="32" cy="6" r="2" fill="${SU}"/>`+G(DK),
+tower:`<rect x="6" y="34" width="12" height="18" fill="${SL}"/><rect x="46" y="30" width="12" height="22" fill="${SL}"/><rect x="29" y="14" width="6" height="38" fill="#3b4a6b"/><path d="M32 4V14" stroke="#3b4a6b" stroke-width="2"/><rect x="24" y="20" width="16" height="7" rx="3" fill="${RD}"/><circle cx="32" cy="38" r="4" fill="${RD}"/>`+G('#3b4a6b'),
+torii:`<rect x="12" y="14" width="40" height="5" rx="2" fill="${RD}"/><rect x="16" y="23" width="32" height="3" fill="${RD}"/><rect x="19" y="17" width="4" height="35" fill="${RD}"/><rect x="41" y="17" width="4" height="35" fill="${RD}"/><rect x="30" y="19" width="4" height="5" fill="#3b2a2a"/>`+G(GR),
+castle:`<path d="M16 52 L21 40 H43 L48 52Z" fill="#8a8f9c"/><rect x="22" y="32" width="20" height="8" fill="#fff"/><path d="M17 33 L32 25 L47 33Z" fill="#3f6f5a"/><rect x="25" y="20" width="14" height="6" fill="#fff"/><path d="M21 21 L32 13 L43 21Z" fill="#3f6f5a"/><rect x="30" y="9" width="4" height="4" fill="${SU}"/>`+G(GR),
+lantern:[[18,16,1],[42,24,.85],[28,40,.7],[50,46,.55]].map(([x,y,s])=>`<g transform="translate(${x} ${y}) scale(${s})"><circle r="12" fill="${SU}" opacity=".25"/><rect x="-6" y="-8" width="12" height="15" rx="4" fill="#ff9a3c"/><rect x="-4" y="6" width="8" height="2" fill="#c8643c"/></g>`).join(''),
+cable:`<path d="M0 52 L20 26 L34 40 L48 22 L64 40 V64 H0Z" fill="#4f8f60"/><path d="M48 22 L43 30 L48 28 L53 31Z" fill="#fff"/><path d="M2 8 L62 32" stroke="#2b2a3a" stroke-width="1.5"/><path d="M32 20 V23" stroke="#2b2a3a" stroke-width="1.5"/><rect x="26" y="23" width="12" height="10" rx="2.5" fill="${RD}"/><rect x="28" y="25" width="8" height="4" fill="#fff"/>`,
+bridge:`<rect y="44" width="64" height="20" fill="${SE}"/><path d="M-2 42 Q32 12 66 42" fill="none" stroke="${RD}" stroke-width="3"/><path d="M12 31 V40 M22 25 V40 M32 23 V40 M42 25 V40 M52 31 V40" stroke="${RD}" stroke-width="1"/><rect y="40" width="64" height="4" fill="#3b4a6b"/><path d="M6 54 h12 M38 58 h14" stroke="#fff" stroke-width="2" opacity=".5"/>`,
+beach:`<circle cx="48" cy="16" r="8" fill="${SU}"/><rect y="36" width="64" height="14" fill="${SE}"/><path d="M0 50 Q32 42 64 50 V64 H0Z" fill="#f3d9a4"/><path d="M14 54 Q16 38 20 26" stroke="#8a5a3c" stroke-width="3" fill="none"/><path d="M20 26 q-10 -2 -14 4 M20 26 q8 -6 14 -2 M20 26 q-2 -8 -8 -10 M20 26 q8 2 10 8" stroke="#3f9d63" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+mountain:`<path d="M0 54 L20 22 L34 40 L46 16 L64 50 V64 H0Z" fill="${SL}"/><path d="M20 22 L15 30 L20 28 L25 30Z M46 16 L40 26 L46 24 L52 27Z" fill="#fff"/>`+G(GR),
+lake:`<path d="M0 40 L18 16 L30 30 L44 12 L64 38 V40Z" fill="${SL}"/><path d="M18 16 L13 23 L18 21 L23 23Z M44 12 L38 21 L44 19 L50 22Z" fill="#fff"/><rect y="40" width="64" height="24" fill="#2fb3a8"/><path d="M10 48 H26 M36 55 H54" stroke="#fff" stroke-width="2" opacity=".6"/>`,
+boat:`<rect y="42" width="64" height="22" fill="${SE}"/><path d="M12 40 H52 L46 50 H18Z" fill="#fff"/><rect x="22" y="32" width="20" height="8" rx="2" fill="${RD}"/><path d="M6 57 q6 -4 12 0 t12 0 M34 59 q6 -4 12 0 t12 0" stroke="#fff" fill="none" opacity=".6"/>`,
+skyline:`<circle cx="52" cy="12" r="5" fill="#ffe9a8"/>`+[[3,30,10],[14,20,9],[24,8,8],[33,22,11],[45,28,8],[54,34,9]].map(([x,y,w])=>{let o=`<rect x="${x}" y="${y}" width="${w}" height="${52-y}" fill="#151a3a"/>`;for(let yy=y+4;yy<48;yy+=6)for(let xx=x+2;xx<x+w-2;xx+=4)if((xx*7+yy*3)%5<3)o+=`<rect x="${xx}" y="${yy}" width="2" height="2.5" fill="${SU}"/>`;return o}).join('')+`<rect y="52" width="64" height="12" fill="#2a3470"/><path d="M8 56 h10 M30 58 h12 M48 56 h8" stroke="${SU}" stroke-width="1.5" opacity=".6"/>`,
+market:`<rect x="10" y="26" width="44" height="26" fill="#fff3e0"/><path d="M8 18 H56 L54 28 H10Z" fill="${RD}"/><path d="M18 18 V28 M30 18 V28 M42 18 V28" stroke="#fff" stroke-width="5"/><rect x="10" y="42" width="44" height="4" fill="#8a5a3c"/>`+[[16,SU],[24,'#ff8a3c'],[32,RD],[40,'#7cc46a'],[48,SU]].map(([x,c])=>`<circle cx="${x}" cy="39" r="3.5" fill="${c}"/>`).join('')+G('#5b4a3a'),
+onsen:`<path d="M10 38 H54 Q52 54 32 54 Q12 54 10 38Z" fill="#2fb3a8"/><path d="M10 38 H54" stroke="#8a6a3a" stroke-width="3"/><path d="M22 32 q-4 -6 0 -11 q4 -5 0 -11 M32 32 q-4 -6 0 -11 q4 -5 0 -11 M42 32 q-4 -6 0 -11 q4 -5 0 -11" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="8" cy="54" r="5" fill="#8a8f84"/><circle cx="56" cy="54" r="6" fill="#8a8f84"/>`,
+palace:`<rect x="8" y="30" width="48" height="22" fill="#f3e3c3"/><path d="M6 30 H58 L54 24 H10Z" fill="#c9a46a"/><path d="M26 24 Q32 10 38 24Z" fill="#7ba0c9"/><path d="M14 34 V48 M21 34 V48 M43 34 V48 M50 34 V48" stroke="#c9a46a" stroke-width="3"/><rect x="28" y="38" width="8" height="14" fill="#8a6a3a"/>`+G(GR),
+domeT:dome('#d0703f'),domeW:dome('#f4f1ea'),domeB:dome('#7f9cc0'),
+mosque:dome('#8aa3c2')+`<rect x="5" y="16" width="4" height="36" fill="#ece6da"/><path d="M5 16 L7 5 L9 16Z" fill="#8aa3c2"/><rect x="55" y="16" width="4" height="36" fill="#ece6da"/><path d="M55 16 L57 5 L59 16Z" fill="#8aa3c2"/>`,
+colosseum:`<path d="M6 52 V24 Q32 14 58 24 V52Z" fill="#d9a066"/>`+[28,36,44].map(y=>[10,18,26,34,42,50].map(x=>`<rect x="${x}" y="${y}" width="4" height="6" rx="2" fill="#8a5a3c"/>`).join('')).join('')+G('#c9b48a'),
+balloon:[[20,20,10,RD],[44,14,7,SU],[48,36,6,'#5a6dd6']].map(([x,y,r,c])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><path d="M${x-r*.8} ${y+r*.5} L${x-2} ${y+r+3} H${x+2} L${x+r*.8} ${y+r*.5}Z" fill="${c}"/><rect x="${x-2.5}" y="${y+r+4}" width="5" height="4" fill="#8a5a3c"/>`).join('')+`<path d="M0 64 V52 Q4 42 8 52 Q12 40 18 52 Q24 44 28 52 Q34 38 40 52 Q46 44 50 52 Q56 40 64 50 V64Z" fill="#d9a066"/>`,
+train:`<path d="M0 44 L16 24 L30 38 L46 14 L64 40 V44Z" fill="${SL}"/><path d="M46 14 L41 22 L46 20 L51 23Z" fill="#fff"/><rect y="44" width="64" height="20" fill="${GR}"/><rect x="10" y="36" width="42" height="11" rx="3" fill="${RD}"/><path d="M14 39 h7 v4 h-7z M25 39 h7 v4 h-7z M36 39 h7 v4 h-7z" fill="#fff"/><path d="M2 50 H62" stroke="#3b4a6b" stroke-width="2"/>`,
+flower:`<path d="M0 34 Q32 26 64 36 V64 H0Z" fill="#8fcf7a"/>`+[[40,'#b07ad6'],[48,'#ff6b8a'],[56,SU]].map(([y,c])=>`<rect y="${y}" width="64" height="5" fill="${c}"/>`).join('')+`<circle cx="50" cy="26" r="5" fill="#3f9d63"/><rect x="49" y="30" width="2" height="5" fill="#8a5a3c"/>`,
+supertree:[[14,26,.8],[32,14,1],[50,24,.85]].map(([x,y,s])=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-2 0 L-4 40 H4 L2 0Z" fill="#7a3f8a"/><path d="M-12 0 Q0 -8 12 0 Q0 4 -12 0Z" fill="#d46ad8"/><circle r="1.5" cx="-6" cy="-1" fill="${SU}"/><circle r="1.5" cx="6" cy="-1" fill="${SU}"/></g>`).join('')+G(DK),
+stars:[[8,8],[20,14],[34,6],[48,12],[58,22],[12,26],[42,24],[26,28],[54,6],[4,18]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%3?0.9:1.6}" fill="#fff"/>`).join('')+`<path d="M0 46 Q20 38 40 44 T64 42 V64 H0Z" fill="#2b2f55"/><path d="M26 48 V40 L32 34 L38 40 V48Z" fill="#e8e2d4"/><rect x="30" y="28" width="4" height="8" fill="#e8e2d4"/><rect y="52" width="64" height="12" fill="#3a4f8a"/>`,
+canyon:`<path d="M0 30 H18 L22 38 H40 L44 28 H64 V64 H0Z" fill="#c8643c"/><path d="M0 42 H14 L20 50 H44 L50 40 H64 V64 H0Z" fill="#a24a2c"/><rect y="54" width="64" height="10" fill="#7a3420"/>`,
+cliff:`<circle cx="48" cy="14" r="7" fill="${SU}"/><rect y="36" width="64" height="28" fill="${SE}"/><path d="M0 16 H22 Q28 22 26 32 L30 64 H0Z" fill="#6e8a5a"/><path d="M0 16 H22 L24 20 H0Z" fill="#8fbf6a"/><path d="M38 46 h10 M44 54 h14" stroke="#fff" stroke-width="2" opacity=".5"/>`,
+bag:`<rect x="14" y="24" width="20" height="26" rx="2" fill="${RD}"/><path d="M19 24 v-4 a5 5 0 0 1 10 0 v4" stroke="${RD}" stroke-width="2.5" fill="none"/><rect x="30" y="30" width="20" height="22" rx="2" fill="${SU}"/><path d="M35 30 v-4 a5 5 0 0 1 10 0 v4" stroke="#c99a00" stroke-width="2.5" fill="none"/>`+G('#e9d9b8'),
+pyramid:`<rect y="32" width="64" height="20" fill="#e9d9b8"/><path d="M4 36 h6 v6 h-6z M54 36 h6 v6 h-6z" fill="#c9b48a"/><path d="M32 14 L54 50 H10Z" fill="#9fd3f0" stroke="#fff"/><path d="M32 14 V50 M21 32 H43 M15 42 H49" stroke="#fff"/>`+G('#c9b48a'),
+opera:`<path d="M10 48 Q14 26 26 22 Q22 36 24 48Z M22 48 Q28 22 42 18 Q36 34 38 48Z M36 48 Q42 30 54 28 Q50 38 52 48Z" fill="#fff"/><rect x="6" y="48" width="54" height="4" fill="#e9d9b8"/><rect y="52" width="64" height="12" fill="${SE}"/>`,
+fountain:`<rect y="48" width="64" height="16" fill="${DK}"/><path d="M32 48 L10 8 M32 48 L54 8" stroke="#ff8ad8" stroke-width="1.5" opacity=".7"/><path d="M14 48 Q16 26 18 48 M30 48 Q32 12 34 48 M46 48 Q48 26 50 48" stroke="#9fe0ff" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+pillars:[[6,22,9],[18,10,11],[32,18,9],[44,6,12],[57,24,8]].map(([x,y,w])=>`<rect x="${x}" y="${y}" width="${w}" height="${64-y}" rx="3" fill="#7d8275"/><ellipse cx="${x+w/2}" cy="${y+1}" rx="${w/2+2}" ry="4" fill="#3f9d63"/>`).join('')+`<ellipse cx="20" cy="46" rx="22" ry="5" fill="#fff" opacity=".7"/><ellipse cx="48" cy="54" rx="20" ry="4" fill="#fff" opacity=".6"/>`,
+waterfall:`<path d="M0 0 H18 L24 64 H0Z" fill="#3f6d5a"/><path d="M64 0 H44 L40 64 H64Z" fill="#4f7d6a"/><rect x="18" y="44" width="30" height="20" fill="${SE}"/><path d="M20 8 V44" stroke="#fff" stroke-width="2.5"/><path d="M27 50 H39 L37 53 H29Z" fill="#fff"/><path d="M26 58 h12" stroke="#fff" stroke-width="2" opacity=".6"/>`,
+food:`<path d="M10 34 H54 Q52 54 32 54 Q12 54 10 34Z" fill="#fff"/><path d="M10 34 H54" stroke="${RD}" stroke-width="3"/><path d="M24 28 q-3 -5 0 -10 M32 28 q-3 -5 0 -10 M40 28 q-3 -5 0 -10" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M42 8 L30 32 M48 10 L34 32" stroke="#8a5a3c" stroke-width="2.5" stroke-linecap="round"/>`,
+ferris:`<circle cx="32" cy="28" r="18" fill="none" stroke="#fff" stroke-width="2.5"/>`+[0,45,90,135].map(a=>`<path d="M14 28 H50" stroke="#fff" transform="rotate(${a} 32 28)"/>`).join('')+[0,1,2,3,4,5].map(i=>{const r=i*Math.PI/3;return`<circle cx="${(32+18*Math.cos(r)).toFixed(1)}" cy="${(28+18*Math.sin(r)).toFixed(1)}" r="3.5" fill="${[RD,SU,'#5a6dd6'][i%3]}"/>`}).join('')+`<path d="M24 52 L32 28 L40 52" stroke="#fff" stroke-width="2.5" fill="none"/>`+G('#3b4a6b'),
+dolphin:`<rect y="38" width="64" height="26" fill="${SE}"/><path d="M12 42 Q24 14 48 24 L56 18 L54 28 Q44 26 34 32 L30 38 L26 34 Q20 38 16 44Z" fill="#5a7a9a"/><circle cx="44" cy="25" r="1.3" fill="#fff"/><path d="M8 47 q3 -4 6 0 M50 50 q3 -4 6 0" stroke="#fff" stroke-width="2" fill="none"/>`,
+bamboo:[6,16,28,40,52].map((x,i)=>`<rect x="${x}" width="${i%2?5:6}" height="64" fill="${i%2?'#3f8f4f':'#5aa865'}"/>`+[14,30,46].map(y=>`<rect x="${x-1}" y="${y+i*3}" width="${i%2?7:8}" height="2" fill="#2f6f3c"/>`).join('')).join('')+`<path d="M22 64 Q32 50 42 64Z" fill="#c9b48a"/>`,
+elevator:`<path d="M10 64 V18 Q18 8 30 16 V64Z" fill="#7d8275"/><ellipse cx="20" cy="15" rx="12" ry="5" fill="#3f9d63"/><rect x="32" y="14" width="7" height="50" fill="#cfe8f5" opacity=".9"/><rect x="32" y="30" width="7" height="9" fill="${RD}"/><path d="M44 64 V30 Q50 24 58 30 V64Z" fill="#8a8f84"/><ellipse cx="51" cy="29" rx="9" ry="4" fill="#3f9d63"/>`,
+town:[[3,32,12,'#f3d9a4','#c8643c'],[17,26,13,'#fff','#3b4a6b'],[32,34,11,'#ffd9b3','#c8643c'],[45,28,16,'#f3e3c3',RD]].map(([x,y,w,c,r])=>`<rect x="${x}" y="${y}" width="${w}" height="${52-y}" fill="${c}"/><path d="M${x-2} ${y} L${x+w/2} ${y-9} L${x+w+2} ${y}Z" fill="${r}"/><rect x="${x+w/2-2}" y="${y+6}" width="4" height="5" fill="${SL}"/>`).join('')+G('#c9b48a'),
+pagoda:[[16,44,32],[20,35,24],[24,26,16],[27,18,10]].map(([x,y,w])=>`<rect x="${x+2}" y="${y}" width="${w-4}" height="9" fill="#fff3d6"/><path d="M${x-3} ${y+1} Q${x+w/2} ${y-6} ${x+w+3} ${y+1}Z" fill="${RD}"/>`).join('')+`<path d="M32 4 L34 12 H30Z" fill="${SU}"/>`+G('#c9b48a'),
+car:`<path d="M0 40 Q16 28 32 36 T64 32 V64 H0Z" fill="#8fcf7a"/><circle cx="12" cy="30" r="4" fill="#3f9d63"/><circle cx="52" cy="26" r="5" fill="#3f9d63"/><rect y="48" width="64" height="8" fill="#5b5b66"/><path d="M4 52 h8 M20 52 h8 M36 52 h8 M52 52 h8" stroke="#fff" stroke-width="1.5"/><path d="M18 46 L22 38 H38 L44 46Z" fill="${RD}"/><rect x="14" y="44" width="34" height="6" rx="2" fill="${RD}"/><path d="M24 40 H31 V45 H22Z M33 40 H37 L41 45 H33Z" fill="#cfe8f5"/><circle cx="21" cy="51" r="3" fill="#2b2a3a"/><circle cx="41" cy="51" r="3" fill="#2b2a3a"/>`,
+basket:`<rect y="32" width="64" height="32" fill="#3aa0a0"/><path d="M14 40 Q32 60 50 40Z" fill="#8a5a3c"/><path d="M14 40 H50" stroke="#c8935a" stroke-width="3"/><path d="M18 44 H46 M21 48 H43" stroke="#c8935a" stroke-width="1.5"/><path d="M26 34 h12 v6 h-12z" fill="${SU}"/><circle cx="32" cy="31" r="4" fill="#ffd9b3"/><path d="M26 28 L32 21 L38 28Z" fill="#e9d7a8"/><path d="M40 30 L54 50" stroke="#5a3a1c" stroke-width="2"/>`,
+lotus:`<ellipse cx="32" cy="50" rx="24" ry="5" fill="#3f9d63"/>`+[-50,-25,0,25,50].map(a=>`<ellipse cx="32" cy="34" rx="6" ry="14" fill="#ff8fb0" transform="rotate(${a} 32 46)"/>`).join('')+`<circle cx="32" cy="40" r="3" fill="${SU}"/>`,
+hands:`<path d="M0 64 V44 Q32 34 64 44 V64Z" fill="#4f8f60"/><path d="M2 24 Q32 34 62 24" stroke="${SU}" stroke-width="5" fill="none"/>`+[[14,1],[50,-1]].map(([x,s])=>`<g transform="translate(${x} 0) scale(${s} 1)"><path d="M-8 64 V40 q0 -4 3 -4 v-6 q0 -3 3 -3 q3 0 3 3 v-1 q0 -3 3 -3 q3 0 3 3 v3 q0 -2 2 -2 q3 0 3 3 V64Z" fill="#9a9a8e"/></g>`).join(''),
+spires:[[14,18],[22,8],[30,4],[38,8],[46,18]].map(([x,y])=>`<path d="M${x-4} 52 V${y+8} Q${x} ${y-4} ${x+4} ${y+8} V52Z" fill="#c9a46a"/><circle cx="${x}" cy="${y+1}" r="1.6" fill="${RD}"/>`).join('')+`<path d="M8 52 V36 H52 V52Z" fill="#b8925a"/><path d="M26 52 V42 a4 4 0 0 1 8 0 V52Z" fill="#6a4a2a"/>`+G('#c9b48a'),
+show:`<rect x="4" y="10" width="56" height="6" fill="#8a1c2c"/><path d="M4 10 V52 Q12 30 14 10Z M60 10 V52 Q52 30 50 10Z" fill="${RD}"/><path d="M32 16 L20 50 H44Z" fill="${SU}" opacity=".35"/><circle cx="32" cy="30" r="3" fill="#ffd9b3"/><path d="M32 33 L26 46 H38Z" fill="${RD}"/><path d="M32 36 L40 30" stroke="#ffd9b3" stroke-width="1.5"/>`+G('#5a2a2a'),
+pine:[[10,24,1],[24,14,1.2],[40,20,1.05],[54,24,.9]].map(([x,y,s])=>`<path d="M${x} ${y} L${x+8*s} ${y+16*s} H${x-8*s}Z M${x} ${y+8*s} L${x+10*s} ${y+28*s} H${x-10*s}Z" fill="#2f6f4c"/><rect x="${x-1.5}" y="${y+28*s}" width="3" height="${(52-y-28*s).toFixed(1)}" fill="#6a4a2a"/>`).join('')+G(GR),
+hill:`<path d="M0 52 Q32 12 64 52Z" fill="#6fb36a"/><circle cx="32" cy="42" r="9" fill="${SU}"/><circle cx="32" cy="42" r="7" fill="#3f8f4f"/><circle cx="34.5" cy="43" r="1" fill="${SU}"/><circle cx="14" cy="46" r="3" fill="#fff"/><circle cx="50" cy="44" r="3" fill="#ff8fb0"/>`+G('#5aa865'),
+terrace:[[4,20,56],[8,30,48],[2,40,60],[6,50,52]].map(([x,y,w])=>`<rect x="${x}" y="${y}" width="${w}" height="12" rx="5" fill="#f7f9fb"/><rect x="${x+4}" y="${y+2}" width="${w-8}" height="4" rx="2" fill="#6fd0e6"/>`).join(''),
+pumpkin:`<rect y="40" width="64" height="24" fill="${SE}"/><rect x="4" y="44" width="56" height="5" fill="#c9b48a"/><path d="M20 44 Q14 26 32 24 Q50 26 44 44Z" fill="${SU}"/><path d="M26 44 Q24 30 32 24 M38 44 Q40 30 32 24 M32 24 V44" stroke="#2b2a3a" fill="none"/>`+[[24,34],[29,39],[37,30],[40,38],[28,29],[35,35]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.6" fill="#2b2a3a"/>`).join('')+`<rect x="31" y="20" width="2" height="5" fill="#3f6d3a"/>`,
+tea:`<path d="M18 28 L32 8 L46 28Z" fill="#7a8fbf"/><path d="M27 15 L32 8 L37 15 L34 14 L32 16 L30 14Z" fill="#fff"/><path d="M0 28 Q32 20 64 30 V64 H0Z" fill="#8fcf7a"/>`+[34,42,50,58].map(y=>`<path d="M-4 ${y} Q32 ${y-6} 68 ${y}" stroke="#2f7f3c" stroke-width="4" fill="none" stroke-linecap="round"/>`).join(''),
+warriors:[0,1,2].map(r=>[0,1,2,3,4].map(c=>{const x=8+c*12+r*2,y=20+r*12;return`<circle cx="${x}" cy="${y}" r="3" fill="#a77a58"/><rect x="${x-4}" y="${y+3}" width="8" height="9" rx="2" fill="#8a6244"/>`}).join('')).join('')+`<rect y="56" width="64" height="8" fill="#c9a47a"/>`,
+wall:`<rect y="30" width="64" height="22" fill="#9a8a72"/>`+[0,8,16,24,32,40,48,56].map(x=>`<rect x="${x}" y="26" width="5" height="5" fill="#9a8a72"/>`).join('')+`<rect x="22" y="20" width="20" height="10" fill="#7a3a2a"/><path d="M17 21 L32 12 L47 21Z" fill="#3b4a6b"/><path d="M28 52 V42 a4 4 0 0 1 8 0 V52Z" fill="#4a3a2a"/>`+G(GR)
+};
+ART.bigben=`<circle cx="12" cy="34" r="10" fill="none" stroke="#fff" stroke-width="1.5"/><path d="M12 24 V44 M2 34 H22" stroke="#fff"/><rect x="44" y="30" width="16" height="22" fill="#d9c08a"/><rect x="26" y="16" width="12" height="36" fill="#c9a46a"/><path d="M26 16 L32 4 L38 16Z" fill="${SL}"/><circle cx="32" cy="24" r="4" fill="#fff"/><path d="M32 24 V21.5 M32 24 H34" stroke="#2b2a3a"/><path d="M28 32 h8 M28 38 h8 M28 44 h8" stroke="#a8844a"/>`+G('#5a6d5a');
+ART.tram=`<rect x="0" y="16" width="14" height="30" fill="#f3d9a4"/><path d="M-2 16 L7 8 L16 16Z" fill="#c8643c"/><rect x="50" y="10" width="14" height="30" fill="#9fd3f0"/><path d="M48 10 L57 2 L66 10Z" fill="#c8643c"/><path d="M0 14 L64 2" stroke="#2b2a3a"/><path d="M0 54 L64 42 V64 H0Z" fill="#c9b48a"/><g transform="rotate(-10 32 40)"><path d="M31 28 L35 17" stroke="#2b2a3a" stroke-width="1.5"/><rect x="14" y="28" width="34" height="16" rx="3" fill="${SU}"/><rect x="14" y="40" width="34" height="4" fill="${RD}"/><path d="M18 31 h6 v6 h-6z M27 31 h6 v6 h-6z M36 31 h8 v6 h-8z" fill="#cfe8f5"/><circle cx="20" cy="46" r="2.5" fill="#2b2a3a"/><circle cx="42" cy="46" r="2.5" fill="#2b2a3a"/></g>`;
+for(const k in ART)ART[k]=`<svg viewBox="0 0 64 64" aria-hidden="true">${ART[k]}</svg>`;
+const ILL={'다자이후 텐만구':'torii green','유후인 온천 마을':'onsen green','후쿠오카 타워·모모치 해변':'tower dusk','나카스 야타이 포장마차':'market night',
+'교토 기요미즈데라·아라시야마':'bamboo green','오사카성 공원':'castle day','도톤보리':'skyline night','유니버설 스튜디오 재팬':'ferris day',
+'스펀 천등 날리기':'lantern dusk','지우펀 옛거리':'town night','타이베이 101':'tower day','베이터우 온천':'onsen green',
+'빅토리아 피크':'skyline night','스타페리·심포니 오브 라이트':'boat night','마카오 세나도 광장·성 바울 성당':'town day','코타이 호텔 거리':'eiffel night',
+'바나힐 골든브릿지':'hands day','호이안 올드타운':'lantern night','코코넛 바구니배':'basket sea','미케 비치':'beach day',
+'왕궁·왓 아룬':'pagoda day','아이콘시암':'bag day','짜오프라야 디너 크루즈':'boat night','타이 마사지':'lotus green',
+'가든스 바이 더 베이':'supertree night','마리나베이 샌즈':'fountain night','센토사 섬':'cable day','호커센터':'food dusk',
+'투몬 비치':'beach day','사랑의 절벽':'cliff day','돌핀 크루즈':'dolphin sea','마이크로네시아 몰·T 갤러리아':'bag day',
+'오타루 운하':'town dusk','비에이·후라노':'flower day','노보리베츠 온천':'onsen green','삿포로 맥주 박물관':'food dusk',
+'융프라우요흐':'train day','루체른 카펠교·호수':'bridge day','체르마트 마테호른':'mountain dusk','골든패스 열차':'lake day',
+'에펠탑·센강 유람선':'eiffel night','루브르 박물관':'pyramid day','베르사유 궁전':'palace day','몽마르트르 언덕':'domeW dusk',
+'콜로세움·포로 로마노':'colosseum day','바티칸 박물관·성 베드로 대성당':'domeB day','피렌체 두오모·미켈란젤로 광장':'domeT dusk','토스카나 소도시 차량 투어':'car green',
+'사그라다 파밀리아':'spires day','구엘 공원':'town day','고딕 지구·보케리아 시장':'market day','플라멩코 공연':'show night',
+'프라하성·카를교':'bridge night','체스키크룸로프':'town day','할슈타트':'lake day','빈 쇤브룬 궁전·카페':'palace day',
+'와이키키 비치':'beach day','쿠알로아 랜치':'mountain green','하나우마 베이':'dolphin sea','알라모아나 센터':'bag day',
+'그랜드캐니언':'canyon dusk','라스베이거스 스트립':'fountain night','그리피스 천문대':'skyline night','산타모니카 비치':'ferris dusk',
+'레이크 루이스·모레인 호수':'lake day','밴프 곤돌라·어퍼 핫스프링스':'cable day','밴쿠버 스탠리 파크':'pine green','그랜빌 아일랜드':'market day',
+'오페라하우스·하버브리지':'opera day','블루마운틴':'cable green','본다이 비치':'beach day','달링하버':'skyline night',
+'밀포드 사운드 크루즈':'waterfall day','퀸스타운 곤돌라':'cable day','테카포 호수':'stars night','호비튼 영화 촬영지':'hill day',
+'와이탄 야경':'skyline night','예원·예원상가':'pagoda day','동방명주 전망대':'tower dusk','주가각 수향마을':'boat green',
+'천문산':'cable green','원가계·백룡 엘리베이터':'elevator day','천자산':'pillars day','보봉호 유람선':'boat green',
+'카파도키아 열기구':'balloon dusk','이스탄불 아야소피아·블루모스크':'mosque day','파묵칼레':'terrace day','보스포루스 크루즈':'boat day',
+'도고 온천 본관':'onsen green','마쓰야마성':'castle day','봇짱 열차':'train green','시마나미 카이도':'bridge day',
+'리쓰린 공원':'pine green','나오시마 예술섬':'pumpkin sea','사누키 우동 투어':'food dusk','고토히라궁':'torii green',
+'사쿠라지마':'mountain dusk','이부스키 모래찜질':'beach dusk','센간엔 정원':'castle green','기리시마 온천':'onsen green',
+'후지산 전망 명소':'mountain day','미호노마쓰바라':'pine day','녹차밭':'tea day','슈젠지 온천':'bamboo green',
+'칭다오 맥주 박물관':'food dusk','잔교':'bridge dusk','팔대관 유럽풍 거리':'town day','라오산':'cable green',
+'리강 유람선':'boat green','양삭 서가':'town night','인상 유삼저 공연':'show night','룽지 다랑논':'tea green',
+'구시가지 광장·천문시계':'bigben day','카를로비바리 온천':'onsen green','쇤브룬 궁전':'palace day','잘츠부르크':'domeB day','빈 국립오페라 공연':'show night',
+'빅벤·런던아이':'bigben dusk','타워브리지':'bridge dusk','버킹엄 궁전 근위병 교대식':'palace day','웨스트엔드 뮤지컬':'show night',
+'국회의사당 야경':'domeB night','도나우강 야경 유람선':'boat night','세체니 온천':'onsen sea','어부의 요새':'wall day',
+'리스본 28번 트램':'tram day','벨렝탑·제로니모스 수도원':'domeW day','포르투 동 루이스 1세 다리':'bridge dusk','신트라 페나 궁전':'palace green',
+'병마용':'warriors day','대안탑':'pagoda dusk','시안 성벽':'wall day','회족 거리 야시장':'market night'};
+const ill=n=>(ILL[n]||'town day').split(' ');
+const FOOD={
+FUK:[['하카타 돈코츠 라멘','진한 돼지뼈 국물 라멘, 면 익힘 정도를 고를 수 있어요','ramen','cream'],['모츠나베','곱창 전골, 국물이 담백해서 부모님도 잘 드세요','hotpot','cream'],['멘타이코 덮밥','명란을 듬뿍 올린 덮밥, 한국 입맛에도 익숙해요','donMentai','pink']],
+KIX:[['타코야키','도톤보리 대표 길거리 간식','takoyaki','cream'],['오코노미야키','양배추 듬뿍 철판 부침개, 실패 없는 메뉴','okonomi','cream'],['교토 말차 디저트','말차 소프트아이스크림과 파르페','softMatcha','mint']],
+TPE:[['샤오롱바오','딘타이펑 육즙 만두, 부모님 입맛에 무난해요','dumpling','cream'],['망고빙수','생망고가 듬뿍 올라간 빙수','shavedMango','pink'],['버블티','본고장 쫀득한 타피오카 밀크티','bubbletea','mint']],
+HKG:[['딤섬','새우 하가우·시우마이, 아침 겸 점심으로','dumpling','cream'],['에그타르트','마카오 에그타르트, 따뜻할 때 먹기','eggtart','pink'],['완탕면','새우 완탕이 들어간 맑은 국수','ramenClear','cream']],
+DAD:[['쌀국수 퍼','맑은 소고기 국물, 고수는 빼달라고 하면 돼요','pho','mint'],['반미','바삭한 바게트 샌드위치, 간식으로 딱','banhmi','cream'],['코코넛 커피','코코넛 스무디 같은 달달한 커피','coffeeCoco','mint']],
+BKK:[['카오팟 (태국식 볶음밥)','향이 강하지 않아 부모님도 무난한 볶음밥','friedrice','cream'],['팟타이','새콤달콤 볶음 쌀국수','padthai','cream'],['망고 찹쌀밥','코코넛 찹쌀밥과 생망고 디저트','mangorice','pink']],
+SIN:[['칠리크랩','달콤 매콤한 소스 게 요리, 빵을 찍어 먹어요','crab','pink'],['치킨라이스','부드러운 닭고기와 닭 육수 밥, 실패 없는 한 끼','chickenrice','cream'],['카야 토스트','코코넛 잼 토스트, 아침 메뉴','toast','cream']],
+GUM:[['차모로 바비큐','달콤 짭짤한 소스의 숯불 꼬치','skewer','dusk'],['스테이크','미국식 두툼한 스테이크','steak','cream'],['수제 버거','큼직한 미국식 버거','burger','cream']],
+CTS:[['징기스칸','양고기 철판구이, 냄새 없이 부드러워요','grill','cream'],['해산물 덮밥','연어알·게살 듬뿍 카이센동','donSea','sea'],['수프카레','채소가 큼직한 국물 카레','curry','cream']],
+ZRH:[['치즈 퐁듀','녹인 치즈에 빵과 감자를 찍어 먹어요','fondue','cream'],['뢰스티','바삭한 감자전, 부모님 입맛에 친숙해요','rosti','cream'],['스위스 초콜릿','기념품으로도 좋은 밀크 초콜릿','chocolate','pink']],
+CDG:[['크루아상','아침 빵집에서 갓 구운 크루아상','croissant','cream'],['마카롱','알록달록 파리 마카롱','macaron','pink'],['크레페','딸기·초콜릿 디저트 크레페','crepe','pink']],
+FCO:[['토마토 파스타','로마식 파스타, 익숙한 맛','pasta','cream'],['화덕 피자','얇고 쫄깃한 피자','pizza','cream'],['젤라또','하루 한 번 필수 간식','gelato','pink']],
+BCN:[['빠에야','해산물 볶음밥 느낌이라 부모님도 좋아하세요','paella','cream'],['추로스','진한 초콜릿에 찍어 먹는 추로스','churros','cream'],['하몽','얇게 썬 스페인 생햄','ham','pink']],
+PRG:[['꼴레뇨','족발과 비슷한 돼지 무릎 구이, 부모님 반응 최고','knuckle','cream'],['뜨르들로','굴뚝 모양 설탕빵','chimney','cream'],['체코 생맥주','물보다 싸다는 체코 맥주, 부드러운 거품','beer','cream']],
+VIE:[['자허토르테','빈 카페의 원조 초콜릿 케이크','cake','pink'],['비너 슈니첼','얇게 두드린 송아지 커틀릿, 돈가스와 비슷해요','tonkatsu','cream'],['비엔나 커피','크림 올린 커피와 카페 문화','coffee','mint']],
+LHR:[['피시앤칩스','바삭한 생선튀김과 감자튀김','fishchips','sea'],['애프터눈 티','3단 접시 스콘·샌드위치와 홍차, 쉬는 시간으로 딱','afternoon','pink'],['잉글리시 브렉퍼스트','달걀·소시지·베이컨·콩 든든한 아침','breakfast','cream']],
+BUD:[['굴라시','파프리카 소고기 수프, 육개장 같아서 부모님도 좋아하세요','goulash','cream'],['랑고스','튀긴 빵에 사워크림과 치즈','langos','cream'],['굴뚝빵','부다페스트 원조 굴뚝 모양 빵','chimney','cream']],
+LIS:[['나타 (에그타르트)','벨렝 원조 가게의 따끈한 에그타르트','eggtart','pink'],['해산물 밥','해물탕에 밥을 넣은 듯한 아로스 드 마리스쿠','paella','cream'],['바칼라우','소금에 절인 대구 요리, 담백해요','fish','sea']],
+HNL:[['포케','간장 양념 참치·연어 덮밥','poke','sea'],['로코모코','밥 위에 햄버그와 달걀, 소스','locomoco','cream'],['말라사다','설탕 묻힌 하와이 도넛','donut','pink']],
+LAX:[['수제 버거','미국 서부 대표 버거','burger','cream'],['타코','멕시칸 타코, 맵지 않게 주문 가능','taco','cream'],['스테이크','두툼한 미국식 스테이크','steak','cream']],
+YVR:[['메이플 팬케이크','캐나다 메이플 시럽 듬뿍','pancake','cream'],['연어 구이','태평양 연어 스테이크','fish','sea'],['푸틴','감자튀김에 그레이비 소스와 치즈','poutine','cream']],
+SYD:[['미트파이','고기 소가 든 호주 국민 간식','pie','cream'],['스테이크','호주산 소고기 스테이크','steak','cream'],['플랫화이트','호주식 부드러운 라떼','coffee','mint']],
+AKL:[['양갈비','뉴질랜드 양고기, 냄새 없이 부드러워요','lamb','cream'],['피시앤칩스','바닷가에서 먹는 생선튀김','fishchips','sea'],['호키포키 아이스크림','벌집 캐러멜이 박힌 바닐라 아이스크림','gelato','pink']],
+PVG:[['샤오롱바오','상하이가 원조인 육즙 만두','dumpling','cream'],['셩젠바오','바닥을 바삭하게 구운 만두','bun','cream'],['홍샤오러우','달짝지근한 간장 돼지고기 조림','braise','cream']],
+DYG:[['마오쓰 홍샤오러우','후난식 돼지고기 간장 조림','braise','cream'],['후난 쌀국수','국물이 매콤해서 덜 맵게 주문하세요','noodleRed','cream'],['라러우 볶음','훈제 돼지고기 볶음, 밥반찬으로 좋아요','stirfry','cream']],
+IST:[['케밥','고기를 얇게 썰어 빵에 싸 먹는 되네르 케밥','kebab','cream'],['바클라바','견과류 꿀 파이, 튀르키예 차와 함께','baklava','cream'],['돈두르마','쫀득하게 늘어나는 아이스크림','gelato','pink']],
+MYJ:[['도미밥','마쓰야마 향토 음식, 도미를 올린 밥','donTai','cream'],['봇짱 당고','세 가지 색 경단','dango','pink'],['귤 주스','에히메 귤로 짠 생주스','juice','cream']],
+TAK:[['사누키 우동','쫄깃한 면발, 한 그릇 몇백 엔','udon','cream'],['호네쓰키도리','뼈째 구운 닭다리, 맥주 안주로 딱','drumstick','cream'],['와산본 화과자','입에서 녹는 설탕 과자, 녹차와 함께','wagashi','pink']],
+KOJ:[['흑돼지 돈카츠','가고시마 흑돼지로 만든 두툼한 돈카츠','tonkatsu','cream'],['시로쿠마 빙수','연유와 과일을 올린 곰 얼굴 빙수','shavedMilk','pink'],['군고구마','가고시마 특산 고구마 간식','sweetpotato','cream']],
+FSZ:[['장어덮밥','하마나코 장어로 만든 우나동','donUnagi','cream'],['시즈오카 녹차','녹차 산지에서 마시는 차와 녹차 디저트','teacup','mint'],['시즈오카 오뎅','검은 국물에 꼬치로 꽂은 오뎅','oden','cream']],
+TAO:[['칭다오 맥주','공장에서 갓 뽑은 생맥주','beer','cream'],['바지락 볶음','칭다오 명물 조개 볶음','clams','sea'],['해산물 꼬치','바닷가 야시장 꼬치구이','skewer','dusk']],
+KWL:[['계림 쌀국수','계림 사람들의 아침 쌀국수, 맵기 조절 가능','pho','mint'],['맥주 생선찜','양삭 명물, 맥주로 조린 생선','fish','cream'],['죽통밥','대나무 통에 지은 밥','bamboorice','green']],
+XIY:[['뱡뱡면','허리띠처럼 넓은 수타면','noodleRed','cream'],['로우자모','중국식 고기 버거','bun2','cream'],['양꼬치','회족 거리 숯불 양꼬치','skewer','dusk']]};
+const BOWL=(b,t)=>`<path d="M8 30 Q10 54 32 54 Q54 54 56 30Z" fill="#fff" stroke="#e3d6c6"/><path d="M11 40 Q32 50 53 40" stroke="${RD}" stroke-width="2" fill="none"/><rect x="24" y="53" width="16" height="3" rx="1.5" fill="#e3d6c6"/><ellipse cx="32" cy="30" rx="24" ry="6" fill="${b}"/>${t}`;
+const STK=`<path d="M46 4 L32 26 M52 6 L36 26" stroke="#8a5a3c" stroke-width="2.5" stroke-linecap="round"/>`;
+const NOOD=(c,w)=>`<path d="M14 30 q4 -3 8 0 t8 0 t8 0 t8 0" stroke="${c}" stroke-width="${w}" fill="none"/>`;
+const PLATE=t=>`<ellipse cx="32" cy="42" rx="28" ry="12" fill="#fff" stroke="#e3d6c6"/><ellipse cx="32" cy="41" rx="21" ry="8" fill="#f4efe8"/>${t}`;
+const DON=t=>BOWL('#fffaf0',`<path d="M12 30 Q32 18 52 30" fill="#fffaf0"/>${t}`)+STK;
+const ALONG=(pts,f)=>pts.map(f).join('');
+const FART={
+ramen:BOWL('#e8c48a',NOOD('#fff3c4',2)+`<ellipse cx="23" cy="28" rx="6" ry="3.5" fill="#c98a5a"/><ellipse cx="41" cy="28" rx="5" ry="3.5" fill="#fff"/><circle cx="41" cy="28" r="2" fill="#f5a623"/><circle cx="32" cy="32" r="1.3" fill="#3f9d63"/><circle cx="35" cy="30" r="1.3" fill="#3f9d63"/>`)+STK,
+ramenClear:BOWL('#f1dfae',NOOD('#f7e7a0',2)+`<ellipse cx="24" cy="28" rx="5" ry="3.5" fill="#fff0e0"/><ellipse cx="40" cy="28" rx="5" ry="3.5" fill="#fff0e0"/><path d="M22 28 q2 -2 4 0 M38 28 q2 -2 4 0" stroke="#f28a7a" fill="none"/>`)+STK,
+pho:BOWL('#f3e2b8',NOOD('#fff',1.5)+`<ellipse cx="24" cy="29" rx="6" ry="2.5" fill="#d98a7a"/><path d="M36 27 q4 -4 8 0 q-4 3 -8 0Z M42 31 q4 -4 8 0 q-4 3 -8 0Z" fill="#3f9d63"/><circle cx="17" cy="31" r="3" fill="#b5d86a"/>`)+STK,
+udon:BOWL('#ead7a6',NOOD('#fff',3.5)+`<circle cx="41" cy="28" r="4" fill="#fff"/><path d="M39 28 a2 2 0 1 0 3 -1" stroke="#ff8fb0" fill="none"/><path d="M20 27 h6 M21 31 h5" stroke="#3f9d63" stroke-width="1.5"/>`)+STK,
+noodleRed:BOWL('#d9532c',NOOD('#fff3c4',3.5)+`<circle cx="22" cy="29" r="1.5" fill="#3f9d63"/><circle cx="42" cy="28" r="1.5" fill="#3f9d63"/><circle cx="36" cy="31" r="1.2" fill="#8a2a1a"/>`)+STK,
+hotpot:`<rect x="26" y="50" width="12" height="5" fill="#3b3b44"/><path d="M4 31 H60" stroke="#5a5a66" stroke-width="3"/><path d="M8 30 Q10 52 32 52 Q54 52 56 30Z" fill="#5a5a66"/><ellipse cx="32" cy="30" rx="24" ry="6" fill="#d9a066"/><path d="M14 31 q6 -6 11 0Z" fill="#7cc46a"/><rect x="29" y="27" width="6" height="5" fill="#fff"/><path d="M40 30 q4 -4 9 0 q-4 2 -9 0Z" fill="#a8501c"/><path d="M24 22 q-3 -5 0 -10 M38 22 q-3 -5 0 -10" stroke="#c9b8a6" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+donMentai:DON(`<path d="M20 26 q12 -7 24 0 q-12 5 -24 0Z" fill="#f2707a"/><path d="M28 22 h8" stroke="#3f9d63" stroke-width="2"/>`),
+donSea:DON(`<path d="M16 27 q5 -4 10 0 q-5 3 -10 0Z M38 27 q5 -4 10 0 q-5 3 -10 0Z" fill="#ff8a5c"/><path d="M27 24 q5 -4 10 0 q-5 3 -10 0Z" fill="#f5c14a"/><circle cx="29" cy="28" r="1.8" fill="#ff5a3a"/><circle cx="35" cy="28" r="1.8" fill="#ff5a3a"/><circle cx="32" cy="26" r="1.8" fill="#ff5a3a"/>`),
+donTai:DON(`<path d="M16 26 Q32 16 46 26 L52 21 L51 31 L46 27 Q32 34 16 26Z" fill="#f2a0a0"/><circle cx="21" cy="25" r="1" fill="#2b2a3a"/>`),
+donUnagi:DON(`<rect x="16" y="21" width="32" height="8" rx="3" fill="#8a4a20"/><path d="M20 25 h24" stroke="#c9783a" stroke-width="1.5"/><path d="M24 21 v8 M32 21 v8 M40 21 v8" stroke="#6a3510"/>`),
+poke:BOWL('#fffaf0',`<rect x="14" y="26" width="6" height="5" fill="#ff8a5c"/><rect x="21" y="25" width="6" height="5" fill="#d9434c"/><rect x="28" y="27" width="6" height="5" fill="#ff8a5c"/><path d="M36 29 q5 -6 10 0 q-5 3 -10 0Z" fill="#8fcf5a"/><circle cx="48" cy="29" r="2" fill="#2b2a3a"/>`),
+braise:BOWL('#9a3a1a',`<rect x="18" y="24" width="8" height="7" rx="1.5" fill="#a8401c"/><rect x="28" y="23" width="8" height="7" rx="1.5" fill="#b8501c"/><rect x="38" y="25" width="8" height="7" rx="1.5" fill="#a8401c"/><path d="M18 26 h8 M28 25 h8 M38 27 h8" stroke="#f4d4a8" stroke-width="1.2"/>`)+STK,
+curry:PLATE(`<path d="M10 41 Q16 32 32 33 V48 Q16 50 10 41Z" fill="#fffaf0"/><path d="M32 33 Q48 32 54 41 Q48 50 32 48Z" fill="#c8862f"/><circle cx="42" cy="40" r="3" fill="#ff8a3c"/><rect x="45" y="42" width="5" height="4" fill="#f5c14a"/><path d="M37 45 q3 -3 6 0" stroke="#3f9d63" stroke-width="2" fill="none"/>`),
+locomoco:PLATE(`<ellipse cx="32" cy="40" rx="16" ry="6" fill="#fffaf0"/><ellipse cx="32" cy="38" rx="11" ry="4.5" fill="#7a3f1a"/><ellipse cx="32" cy="35" rx="8" ry="3.5" fill="#fff"/><circle cx="32" cy="35" r="2.5" fill="#f5a623"/>`),
+friedrice:PLATE(`<path d="M14 43 Q32 20 50 43Z" fill="#f2cf6a"/><circle cx="24" cy="38" r="1.5" fill="#3f9d63"/><circle cx="34" cy="33" r="1.5" fill="${RD}"/><circle cx="40" cy="39" r="1.5" fill="#3f9d63"/><circle cx="29" cy="40" r="1.5" fill="#f5a623"/><path d="M46 37 q5 -3 8 2" stroke="#b5d86a" stroke-width="3" fill="none"/>`),
+padthai:PLATE(`<path d="M14 41 q4 -4 8 0 t8 0 t8 0 t8 0 M16 37 q4 -4 8 0 t8 0 t8 0 t8 0" stroke="#e8954a" stroke-width="3" fill="none"/><path d="M42 31 a5 5 0 0 1 8 5Z" fill="#b5d86a"/><circle cx="28" cy="34" r="1.3" fill="#c98a5a"/><circle cx="34" cy="33" r="1.3" fill="#c98a5a"/>`),
+mangorice:PLATE(`<ellipse cx="24" cy="40" rx="10" ry="6" fill="#fffaf0"/><path d="M34 44 Q36 32 50 34 Q52 42 34 44Z" fill="#ffbf2f"/><path d="M38 41 l10 -5 M37 38 l8 -3" stroke="#f59a1f"/><path d="M18 38 q6 -3 12 0" stroke="#f5e8c8" stroke-width="2" fill="none"/>`),
+chickenrice:PLATE(`<path d="M12 42 Q20 30 30 34 L30 46 Q16 48 12 42Z" fill="#fffaf0"/><path d="M30 34 h18 l-2 10 h-16z" fill="#f4e3c4"/><path d="M34 34 v10 M40 34 v10" stroke="#e3c79a"/><circle cx="50" cy="46" r="3" fill="#7cc46a"/><circle cx="44" cy="48" r="3" fill="#7cc46a"/>`),
+steak:PLATE(`<path d="M16 40 Q16 32 30 32 Q44 32 42 40 Q40 47 28 47 Q16 47 16 40Z" fill="#8a4a2a"/><path d="M22 36 l12 8 M26 34 l12 8" stroke="#5a2a1a" stroke-width="1.5"/><circle cx="46" cy="38" r="4" fill="#3f9d63"/><circle cx="50" cy="42" r="3.5" fill="#3f9d63"/>`),
+lamb:PLATE(`<path d="M14 40 Q18 32 30 36 L42 31" stroke="#8a4a2a" stroke-width="8" stroke-linecap="round" fill="none"/><path d="M44 30 l6 -4" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M18 46 Q24 38 34 42 L44 38" stroke="#9a5a32" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M46 37 l6 -2" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`),
+knuckle:PLATE(`<path d="M18 42 Q16 28 32 28 Q46 30 44 42 Q40 48 30 48 Q20 48 18 42Z" fill="#b5652a"/><path d="M24 34 q6 -4 14 0" stroke="#e89a5a" stroke-width="2" fill="none"/><path d="M44 31 l8 -6" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="46" r="3" fill="#f5c14a"/>`),
+stirfry:PLATE(`<rect x="16" y="34" width="10" height="5" rx="1" fill="#b5652a" transform="rotate(-15 21 36)"/><rect x="28" y="38" width="10" height="5" rx="1" fill="#c9783a"/><rect x="36" y="32" width="10" height="5" rx="1" fill="#b5652a" transform="rotate(12 41 34)"/><path d="M20 44 l6 -2 M40 44 l6 -3 M30 33 l5 2" stroke="#3f9d63" stroke-width="2.5" stroke-linecap="round"/><circle cx="46" cy="40" r="2" fill="${RD}"/>`),
+tonkatsu:PLATE(`<path d="M14 40 q8 -10 26 -6 l0 10 q-18 4 -26 -4Z" fill="#d99a3a"/><path d="M22 34 v10 M28 33 v11 M34 33 v11" stroke="#fff3d0" stroke-width="1.5"/><path d="M40 34 q8 -2 12 6 q-6 4 -12 2Z" fill="#b5e07a"/>`),
+fish:PLATE(`<path d="M12 41 Q26 30 42 38 L52 32 L50 41 L52 50 L42 44 Q26 52 12 41Z" fill="#e8955a"/><circle cx="18" cy="40" r="1.3" fill="#2b2a3a"/><path d="M24 38 l4 6 M30 37 l4 6 M36 38 l3 5" stroke="#b5652a" stroke-width="1.2"/><path d="M40 29 a4 4 0 0 1 6 4Z" fill="#f5e16a"/>`),
+fishchips:PLATE(`<path d="M12 40 Q20 30 34 36 Q30 46 16 46Z" fill="#e8a040"/><path d="M18 38 l4 4 M24 36 l4 5" stroke="#c97a20"/>`+ALONG([36,40,44,48],(x,i)=>`<rect x="${x}" y="${28+i%2*3}" width="4" height="14" rx="1" fill="#f5c84a" transform="rotate(${i*8-12} ${x} 40)"/>`)),
+poutine:ALONG([16,22,28,34,40,46],(x,i)=>`<rect x="${x}" y="${16+i%3*3}" width="4" height="18" fill="#f5c84a" transform="rotate(${(i-3)*5} ${x} 34)"/>`)+`<path d="M18 31 Q26 23 34 29 Q42 23 48 31 Q40 37 32 35 Q24 37 18 31Z" fill="#8a4a1a"/><circle cx="26" cy="29" r="2.2" fill="#fff8ec"/><circle cx="38" cy="28" r="2.2" fill="#fff8ec"/><path d="M10 34 H54 L48 54 H16Z" fill="${RD}"/><path d="M10 34 H54" stroke="#fff" stroke-width="3"/>`,
+takoyaki:`<path d="M8 38 H56 L50 52 H14Z" fill="#c8935a"/><path d="M8 38 H56" stroke="#a8733a" stroke-width="2"/>`+ALONG([20,32,44],x=>`<circle cx="${x}" cy="36" r="7" fill="#c97a2a"/><path d="M${x-5} 33 q5 -4 10 0" stroke="#4a2a1a" stroke-width="3" fill="none"/><path d="M${x-4} 36 l2 -2 l2 2 l2 -2 l2 2" stroke="#fff" fill="none"/>`)+`<path d="M44 30 L52 12" stroke="#e9d7a8" stroke-width="1.5"/>`,
+okonomi:PLATE(`<ellipse cx="32" cy="38" rx="20" ry="9" fill="#c97a2a"/><ellipse cx="32" cy="37" rx="17" ry="7" fill="#5a2a1a"/><path d="M18 36 l4 -3 l4 3 l4 -3 l4 3 l4 -3 l4 3 l4 -3" stroke="#fff" stroke-width="1.3" fill="none"/><circle cx="26" cy="39" r="1.2" fill="#3f9d63"/><circle cx="38" cy="38" r="1.2" fill="#3f9d63"/>`),
+rosti:PLATE(`<ellipse cx="32" cy="38" rx="18" ry="8" fill="#e8a840"/><path d="M18 37 q6 -3 12 0 M30 41 q6 -3 12 0" stroke="#c97a20" stroke-width="1.5" fill="none"/><ellipse cx="34" cy="35" rx="6" ry="3" fill="#fff"/><circle cx="34" cy="35" r="2" fill="#f5a623"/>`),
+pancake:PLATE(`<ellipse cx="32" cy="42" rx="16" ry="5" fill="#d99a4a"/><ellipse cx="32" cy="37" rx="16" ry="5" fill="#e8b060"/><ellipse cx="32" cy="32" rx="16" ry="5" fill="#f0c070"/><path d="M20 32 Q22 40 24 38 Q26 44 28 34 Q34 40 36 33 Q40 42 44 32Z" fill="#a85a10" opacity=".85"/><rect x="29" y="27" width="7" height="4" rx="1" fill="#fff3b0"/>`),
+dumpling:`<ellipse cx="32" cy="48" rx="26" ry="7" fill="#b8834a"/><rect x="6" y="38" width="52" height="10" fill="#d9a86a"/><path d="M6 43 H58" stroke="#b8834a"/><ellipse cx="32" cy="38" rx="26" ry="7" fill="#f2e3c6"/>`+ALONG([[20,36],[32,33],[44,36],[26,41],[38,41]],([x,y])=>`<path d="M${x-7} ${y+2} Q${x} ${y-10} ${x+7} ${y+2}Z" fill="#fff" stroke="#e6dccb"/><path d="M${x} ${y-6} l-2 6 M${x} ${y-6} l2 6" stroke="#e6dccb"/>`),
+bun:PLATE(ALONG([[22,38],[42,38]],([x,y])=>`<ellipse cx="${x}" cy="${y+3}" rx="9" ry="3" fill="#b5652a"/><path d="M${x-9} ${y+3} Q${x} ${y-10} ${x+9} ${y+3}Z" fill="#fff8ec" stroke="#e6dccb"/><circle cx="${x-2}" cy="${y-2}" r=".9" fill="#2b2a3a"/><circle cx="${x+2}" cy="${y-1}" r=".9" fill="#2b2a3a"/><path d="M${x-3} ${y+1} l3 -5 l3 5" stroke="#3f9d63" fill="none"/>`)),
+bun2:PLATE(`<ellipse cx="32" cy="40" rx="16" ry="6" fill="#e8c48a"/><path d="M16 38 Q32 34 48 38" stroke="#8a4a2a" stroke-width="4" fill="none"/><path d="M17 36 Q32 30 47 36 Q40 26 32 26 Q24 26 17 36Z" fill="#f2d49a"/><path d="M24 30 q8 -3 16 0" stroke="#d9a860" fill="none"/>`),
+burger:`<path d="M14 30 Q14 14 32 14 Q50 14 50 30Z" fill="#e8a040"/><circle cx="26" cy="20" r="1" fill="#fff"/><circle cx="34" cy="18" r="1" fill="#fff"/><circle cx="40" cy="22" r="1" fill="#fff"/><path d="M12 32 q5 4 10 0 t10 0 t10 0 t10 0" stroke="#7cc46a" stroke-width="3" fill="none"/><rect x="13" y="34" width="38" height="4" fill="#f5c14a"/><rect x="13" y="38" width="38" height="7" rx="3" fill="#6a3a1a"/><path d="M14 46 H50 Q50 52 44 52 H20 Q14 52 14 46Z" fill="#e8a040"/>`,
+taco:`<path d="M8 48 Q8 20 32 20 Q56 20 56 48Z" fill="#e8b440"/><path d="M14 36 Q18 26 32 25 Q46 26 50 36" stroke="#7cc46a" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="24" cy="31" r="2.5" fill="${RD}"/><circle cx="40" cy="30" r="2.5" fill="${RD}"/><path d="M28 31 h8" stroke="#8a4a2a" stroke-width="3"/><path d="M10 48 Q12 34 32 34 Q52 34 54 48Z" fill="#f5d47a"/>`,
+pie:PLATE(`<ellipse cx="32" cy="38" rx="16" ry="8" fill="#d99a3a"/><ellipse cx="32" cy="36" rx="13" ry="6" fill="#e8b45a"/><path d="M26 36 l4 -2 M33 37 l4 -2" stroke="#b5752a"/><path d="M28 32 q6 -6 10 0" stroke="${RD}" stroke-width="3" fill="none"/>`),
+kebab:`<path d="M20 20 L44 20 L36 56 H28Z" fill="#f2d49a"/><path d="M20 20 Q32 10 44 20Z" fill="#9a5a32"/><path d="M22 18 q4 -6 8 0 M34 16 q4 -6 8 0" stroke="#7cc46a" stroke-width="3" fill="none"/><circle cx="28" cy="16" r="2" fill="${RD}"/><path d="M23 32 H41 L39 42 H25Z" fill="#fff"/>`,
+pizza:`<circle cx="32" cy="34" r="22" fill="#e8a840"/><circle cx="32" cy="34" r="18" fill="${RD}"/>`+ALONG([[24,28],[40,30],[30,42],[42,42],[22,40]],([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="#fff8ec"/>`)+`<path d="M32 30 q3 -4 6 -1 q-2 3 -6 1Z M26 36 q3 -4 6 -1 q-2 3 -6 1Z" fill="#3f9d63"/>`,
+pasta:PLATE(`<ellipse cx="32" cy="38" rx="14" ry="7" fill="#f2d47a"/><path d="M20 38 q6 -6 12 0 t12 0 M22 35 q5 -5 10 0 t10 0" stroke="#e8c050" stroke-width="2" fill="none"/><ellipse cx="32" cy="35" rx="8" ry="4" fill="${RD}"/><path d="M30 31 q2 -3 5 -1 q-1 3 -5 1Z" fill="#3f9d63"/><path d="M50 24 V44" stroke="#9aa0aa" stroke-width="2"/>`),
+gelato:`<path d="M22 32 L32 58 L42 32Z" fill="#e8a840"/><path d="M24 36 L38 42 M26 42 L36 48 M40 36 L26 42" stroke="#c97a20"/><circle cx="32" cy="28" r="10" fill="#ffb0c8"/><circle cx="26" cy="20" r="8" fill="#fff3d6"/><circle cx="38" cy="18" r="8" fill="#8fd6a8"/>`,
+softMatcha:`<path d="M24 36 L32 58 L40 36Z" fill="#e8a840"/><path d="M26 40 L38 46 M38 40 L26 46" stroke="#c97a20"/><path d="M20 36 Q20 28 32 28 Q44 28 44 36Z M23 29 Q24 21 32 21 Q40 21 41 29Z M26 22 Q28 13 32 8 Q36 13 38 22Z" fill="#8fc46a"/>`,
+shavedMango:`<path d="M12 36 H52 Q50 50 32 50 Q14 50 12 36Z" fill="#cfe8f5"/><rect x="26" y="50" width="12" height="6" fill="#cfe8f5"/><path d="M14 36 Q32 6 50 36Z" fill="#ffe08a"/>`+ALONG([[22,28],[30,22],[38,26],[27,31],[39,31],[33,15]],([x,y])=>`<rect x="${x-3}" y="${y-3}" width="6" height="6" rx="1" fill="#ffa71f"/>`)+`<path d="M18 33 q6 -4 12 0 q6 4 14 -2" stroke="#fff" stroke-width="2" fill="none"/>`,
+shavedMilk:`<path d="M12 36 H52 Q50 50 32 50 Q14 50 12 36Z" fill="#cfe8f5"/><rect x="26" y="50" width="12" height="6" fill="#cfe8f5"/><path d="M14 36 Q32 6 50 36Z" fill="#fff"/><circle cx="26" cy="24" r="2" fill="#4a2a1a"/><circle cx="38" cy="24" r="2" fill="#4a2a1a"/><circle cx="32" cy="29" r="2.5" fill="${RD}"/><circle cx="20" cy="32" r="2.5" fill="#ffbf2f"/><circle cx="44" cy="32" r="2.5" fill="#7cc46a"/><circle cx="32" cy="15" r="2.5" fill="#ff8fb0"/>`,
+bubbletea:`<path d="M36 4 L32 30" stroke="${RD}" stroke-width="4"/><path d="M18 18 H46 L42 56 H22Z" fill="#d8b48a"/><rect x="16" y="14" width="32" height="5" rx="2" fill="#fff"/>`+ALONG([[25,51],[31,52],[37,51],[28,47],[34,47]],([x,y])=>`<circle cx="${x}" cy="${y}" r="2.5" fill="#3b2a1a"/>`),
+eggtart:`<path d="M12 34 L18 50 H46 L52 34Z" fill="#e8a840"/><path d="M12 34 l4 -2 l4 2 l4 -2 l4 2 l4 -2 l4 2 l4 -2 l4 2 l4 -2 l4 2" stroke="#c97a20" fill="none"/><ellipse cx="32" cy="34" rx="18" ry="5" fill="#ffd34a"/><circle cx="26" cy="34" r="2" fill="#c97a20" opacity=".7"/><circle cx="37" cy="33" r="2.5" fill="#c97a20" opacity=".7"/>`,
+banhmi:`<path d="M8 40 Q10 26 32 24 Q56 22 58 30 Q56 40 32 44 Q12 46 8 40Z" fill="#e8a840"/><path d="M12 36 Q32 30 54 30" stroke="#7cc46a" stroke-width="4" fill="none"/><path d="M14 38 Q32 33 52 33" stroke="${RD}" stroke-width="2.5" fill="none"/><path d="M16 31 l6 -3 M30 28 l6 -3 M44 26 l6 -3" stroke="#c97a20" stroke-width="1.5"/>`,
+coffee:`<ellipse cx="30" cy="51" rx="22" ry="5" fill="#fff" stroke="#d6cbbd"/><path d="M14 28 H46 V40 Q46 50 30 50 Q14 50 14 40Z" fill="#fff" stroke="#d6cbbd"/><path d="M46 32 q8 0 8 6 q0 6 -8 6" stroke="#d6cbbd" stroke-width="3" fill="none"/><ellipse cx="30" cy="28" rx="16" ry="4" fill="#b5784a"/><path d="M26 28 q4 -3 8 0 q-4 2 -8 0Z" fill="#f4e3c4"/>`,
+coffeeCoco:`<circle cx="32" cy="38" r="18" fill="#8a5a3c"/><ellipse cx="32" cy="28" rx="15" ry="5" fill="#fff8ec"/><path d="M38 6 L34 28" stroke="#3f9d63" stroke-width="3"/><path d="M20 31 q12 4 24 0" stroke="#c9a07a" fill="none"/>`,
+crab:`<path d="M16 40 l-8 4 M16 44 l-8 6 M48 40 l8 4 M48 44 l8 6 M20 30 L12 20 M44 30 L52 20" stroke="${RD}" stroke-width="3" stroke-linecap="round"/><circle cx="11" cy="17" r="5" fill="${RD}"/><circle cx="53" cy="17" r="5" fill="${RD}"/><ellipse cx="32" cy="38" rx="16" ry="11" fill="${RD}"/><circle cx="28" cy="28" r="2" fill="#fff"/><circle cx="36" cy="28" r="2" fill="#fff"/><path d="M22 42 q10 4 20 0" stroke="#ff9a7a" stroke-width="2" fill="none"/>`,
+toast:ALONG([[10,14],[26,22]],([x,y])=>`<path d="M${x} ${y+8} Q${x} ${y} ${x+8} ${y} H${x+18} Q${x+26} ${y} ${x+26} ${y+8} V${y+32} H${x}Z" fill="#e8a840"/><path d="M${x+3} ${y+8} Q${x+3} ${y+3} ${x+9} ${y+3} H${x+17} Q${x+23} ${y+3} ${x+23} ${y+8} V${y+29} H${x+3}Z" fill="#fff0c8"/><rect x="${x+3}" y="${y+14}" width="20" height="5" fill="#7cb84a"/>`),
+skewer:ALONG([16,30,44],x=>`<path d="M${x+4} 8 L${x+8} 58" stroke="#c9a07a" stroke-width="2"/>`+[0,1,2].map(i=>`<rect x="${x+i*.8}" y="${12+i*12}" width="10" height="9" rx="2" fill="${['#9a4a2a','#7cc46a','#9a4a2a'][i]}"/>`).join('')),
+grill:`<rect x="18" y="46" width="28" height="8" fill="#5a5a66"/><path d="M10 46 Q32 14 54 46Z" fill="#3b3b44"/><path d="M15 41 Q32 19 49 41" stroke="#5a5a66" stroke-width="1.5" fill="none"/><path d="M24 28 q6 -4 12 0 q-6 4 -12 0Z" fill="#b5652a"/><path d="M28 36 q6 -4 12 0 q-6 4 -12 0Z" fill="#a8501c"/><path d="M10 46 q8 -5 16 0" stroke="#7cc46a" stroke-width="4" fill="none"/><circle cx="46" cy="43" r="4" fill="#fff8ec"/><rect x="30" y="42" width="8" height="4" fill="#ff8a3c"/>`,
+fondue:`<path d="M38 6 L30 30" stroke="#9aa0aa" stroke-width="2"/><rect x="25" y="24" width="9" height="8" rx="2" fill="#e8a840" transform="rotate(20 29 28)"/><path d="M14 34 H50 L46 54 H18Z" fill="#c8412c"/><ellipse cx="32" cy="34" rx="18" ry="5" fill="#ffd34a"/><path d="M30 33 q0 6 2 8" stroke="#ffd34a" stroke-width="3" fill="none"/>`,
+chocolate:`<g transform="rotate(-10 32 36)"><rect x="14" y="12" width="36" height="44" rx="3" fill="#5a2a14"/><path d="M26 12 V40 M38 12 V40 M14 26 H50" stroke="#7a3a1a" stroke-width="2"/><rect x="12" y="38" width="40" height="20" fill="${RD}"/><path d="M32 42 V54 M26 48 H38" stroke="#fff" stroke-width="3"/></g>`,
+croissant:PLATE(`<path d="M8 40 Q14 22 32 20 Q50 22 56 40 Q48 34 44 36 Q40 28 32 28 Q24 28 20 36 Q16 34 8 40Z" fill="#e8a040"/><path d="M20 36 Q24 26 32 26 M44 36 Q40 26 32 26 M32 28 V20" stroke="#c97a20" stroke-width="2" fill="none"/>`),
+macaron:ALONG([[44,'#ffb0c8'],[34,'#8fd6a8'],[24,'#f5c14a']],([y,c])=>`<ellipse cx="32" cy="${y+5}" rx="16" ry="5" fill="${c}"/><rect x="17" y="${y}" width="30" height="5" fill="#fff8ec"/><ellipse cx="32" cy="${y}" rx="16" ry="5" fill="${c}"/>`),
+crepe:`<path d="M14 18 L50 18 L32 58Z" fill="#f2d49a"/><path d="M14 18 Q32 8 50 18Z" fill="#fff"/><circle cx="24" cy="16" r="4" fill="${RD}"/><circle cx="34" cy="12" r="4" fill="${RD}"/><circle cx="43" cy="16" r="3.5" fill="${RD}"/><path d="M18 24 Q32 28 46 24" stroke="#6a3a1a" stroke-width="2.5" fill="none"/><path d="M22 32 L42 32 M26 42 L38 42" stroke="#e8b45a" stroke-width="2"/>`,
+paella:`<path d="M2 38 h8 M54 38 h8" stroke="#3b3b44" stroke-width="4"/><ellipse cx="32" cy="38" rx="24" ry="13" fill="#3b3b44"/><ellipse cx="32" cy="37" rx="21" ry="10" fill="#f2b62a"/><path d="M18 34 q4 -6 8 0 M34 42 q4 -6 8 0" stroke="#ff7a5a" stroke-width="3" fill="none"/><ellipse cx="40" cy="32" rx="4" ry="2.5" fill="#2b2a3a"/><ellipse cx="24" cy="42" rx="4" ry="2.5" fill="#2b2a3a"/><path d="M28 30 a4 4 0 0 1 7 2Z" fill="#f5e16a"/><circle cx="46" cy="40" r="1.5" fill="#3f9d63"/><circle cx="30" cy="38" r="1.5" fill="#3f9d63"/>`,
+churros:ALONG([20,28,36],(x,i)=>`<g transform="rotate(${i*10-10} ${x} 50)"><rect x="${x}" y="10" width="7" height="40" rx="3" fill="#d9903a"/><path d="M${x+2} 12 V48 M${x+5} 12 V48" stroke="#b5702a"/></g>`)+`<path d="M38 36 H58 L55 56 H41Z" fill="#fff" stroke="#d6cbbd"/><ellipse cx="48" cy="36" rx="10" ry="3" fill="#5a2a14"/>`,
+ham:`<path d="M14 50 Q8 30 24 22 Q40 16 48 26 L56 12 L60 14 L52 30 Q50 46 34 52Z" fill="#c8412c"/><path d="M18 46 Q14 32 26 26" stroke="#ffd0c0" stroke-width="2" fill="none"/><path d="M52 30 L56 12 L60 14Z" fill="#f4e3c4"/>`,
+chimney:`<g transform="rotate(-20 32 34)"><rect x="20" y="10" width="24" height="44" rx="4" fill="#d9903a"/>`+[14,24,34,44].map(y=>`<path d="M20 ${y} L44 ${y+6}" stroke="#b5702a" stroke-width="2"/>`).join('')+`<ellipse cx="32" cy="10" rx="12" ry="4" fill="#fff3d6"/><circle cx="26" cy="22" r="1" fill="#fff"/><circle cx="36" cy="30" r="1" fill="#fff"/><circle cx="28" cy="40" r="1" fill="#fff"/></g>`,
+cake:`<path d="M10 36 L20 46 V58 L10 48Z" fill="#5a2610"/><path d="M20 46 L56 34 V46 L20 58Z" fill="#6a3018"/><path d="M10 36 L46 24 L56 34 L20 46Z" fill="#4a1e0c"/><path d="M20 52 L56 40" stroke="#f5a623" stroke-width="1.5"/><path d="M42 28 q4 -9 9 0Z" fill="#fff"/>`,
+donut:ALONG([[22,38],[42,38],[32,26]],([x,y])=>`<circle cx="${x}" cy="${y}" r="11" fill="#e8a040"/><circle cx="${x-2}" cy="${y-2}" r="7" fill="#f2c46a"/><circle cx="${x-4}" cy="${y-3}" r=".9" fill="#fff"/><circle cx="${x+3}" cy="${y-1}" r=".9" fill="#fff"/><circle cx="${x}" cy="${y+4}" r=".9" fill="#fff"/>`),
+dango:`<path d="M14 56 L50 10" stroke="#c9a07a" stroke-width="2.5"/><circle cx="24" cy="43" r="7.5" fill="#7cc46a"/><circle cx="31" cy="34" r="7.5" fill="#fff8ec"/><circle cx="38" cy="25" r="7.5" fill="#ffb0c8"/>`,
+juice:`<path d="M36 4 L32 40" stroke="#3f9d63" stroke-width="3"/><path d="M18 16 H46 L42 56 H22Z" fill="#ffa71f"/><path d="M18 16 H46 L45 22 H19Z" fill="#ffc35a"/><circle cx="46" cy="16" r="8" fill="#ff8a1f"/><circle cx="46" cy="16" r="6" fill="#ffc35a"/><path d="M46 10 V22 M40 16 H52 M42 12 L50 20 M50 12 L42 20" stroke="#ff8a1f"/>`,
+drumstick:PLATE(`<path d="M12 40 Q12 26 28 26 Q42 28 40 38 Q36 46 24 46 Q14 46 12 40Z" fill="#c97a2a"/><path d="M38 34 L50 28" stroke="#fff3e0" stroke-width="4" stroke-linecap="round"/><circle cx="52" cy="26" r="3" fill="#fff3e0"/><circle cx="50" cy="30" r="3" fill="#fff3e0"/><path d="M18 34 q6 -4 14 -2" stroke="#e8a050" stroke-width="2" fill="none"/>`),
+wagashi:PLATE(`<circle cx="22" cy="38" r="6" fill="#ffb0c8"/><path d="M27 40 l5 -9 l5 9 l-5 3Z" fill="#fff8ec" stroke="#e6dccb"/><circle cx="43" cy="38" r="6" fill="#b8e0a0"/><path d="M19 37 l3 2 l3 -2" stroke="#e8889a" fill="none"/>`),
+sweetpotato:`<path d="M10 40 Q14 24 34 24 Q54 26 54 38 Q50 48 32 48 Q12 50 10 40Z" fill="#8a3a5a"/><path d="M34 26 Q48 28 52 36 Q46 42 34 40 Q28 32 34 26Z" fill="#ffc84a"/><path d="M18 36 q4 -2 8 0" stroke="#6a2a4a" fill="none"/><path d="M40 20 q-3 -5 0 -10 M48 20 q-3 -5 0 -10" stroke="#c9b8a6" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+teacup:`<path d="M14 26 H50 L46 52 H18Z" fill="#e9dccb"/><path d="M17 34 H47" stroke="#5a8a4a" stroke-width="3"/><ellipse cx="32" cy="26" rx="18" ry="4" fill="#9ac46a"/><path d="M26 20 q-3 -5 0 -10 M36 20 q-3 -5 0 -10" stroke="#9aa69a" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+oden:`<path d="M8 38 Q10 56 32 56 Q54 56 56 38Z" fill="#3b2a1a"/><ellipse cx="32" cy="38" rx="24" ry="5" fill="#5a3a1a"/><path d="M14 58 L50 6" stroke="#c9a07a" stroke-width="2"/><path d="M37 13 L47 21 L36 25Z" fill="#8a7a6a"/><circle cx="32" cy="32" r="6" fill="#e8c48a"/><ellipse cx="25" cy="42" rx="5" ry="6" fill="#fff"/>`,
+beer:`<path d="M42 26 q12 0 12 10 q0 10 -12 10" stroke="#e9e4da" stroke-width="5" fill="none"/><rect x="14" y="18" width="28" height="38" rx="3" fill="#f5b52a"/><path d="M20 30 V50 M28 30 V50 M36 30 V50" stroke="#e8a020" stroke-width="2"/><path d="M12 20 Q14 10 22 14 Q26 6 34 12 Q42 8 44 18 Q44 24 40 22 H16 Q12 24 12 20Z" fill="#fff"/>`,
+clams:PLATE(ALONG([[20,38],[32,42],[44,38],[27,34],[38,34]],([x,y])=>`<path d="M${x-6} ${y} Q${x} ${y-9} ${x+6} ${y}Z" fill="#e9dcc8" stroke="#b8a68a"/><path d="M${x-3} ${y} L${x} ${y-6} L${x+3} ${y}" stroke="#b8a68a" fill="none"/>`)+`<path d="M16 44 l3 -4 M44 45 l3 -4" stroke="#3f9d63" stroke-width="2"/>`),
+bamboorice:`<rect x="6" y="30" width="52" height="16" rx="8" fill="#5aa865"/><path d="M9 35 Q32 26 55 35 Q32 41 9 35Z" fill="#fff8ec"/><path d="M20 30 V46 M44 30 V46" stroke="#3f8f4f" stroke-width="2"/><circle cx="26" cy="34" r="1.3" fill="${RD}"/><circle cx="36" cy="33" r="1.3" fill="#3f9d63"/>`,
+baklava:PLATE(ALONG([[22,38],[32,34],[42,38],[32,42]],([x,y])=>`<path d="M${x} ${y-6} L${x+7} ${y} L${x} ${y+6} L${x-7} ${y}Z" fill="#e8a840" stroke="#c97a20"/><circle cx="${x}" cy="${y}" r="1.6" fill="#7cc46a"/>`))
+};
+FART.afternoon=`<path d="M32 4 V54" stroke="#c9a46a" stroke-width="2"/><rect x="24" y="54" width="16" height="3" rx="1.5" fill="#c9a46a"/>`+ALONG([[18,13],[34,17],[50,21]],([y,r])=>`<ellipse cx="32" cy="${y}" rx="${r}" ry="3.5" fill="#fff" stroke="#e3d6c6"/>`)+`<circle cx="26" cy="15" r="3" fill="#ffb0c8"/><circle cx="38" cy="15" r="3" fill="#8fd6a8"/><path d="M19 32 Q19 26 24 26 Q29 26 29 32Z M35 32 Q35 26 40 26 Q45 26 45 32Z" fill="#e8b45a"/><path d="M14 48 L22 40 L22 48Z M42 48 L50 40 L50 48Z M26 48 L32 41 L38 48Z" fill="#fff3d0" stroke="#b5d86a"/>`;
+FART.breakfast=PLATE(`<path d="M12 40 q0 -5 10 -5 q8 0 8 5 q0 4 -9 4 q-9 0 -9 -4Z" fill="#9a4a2a"/><ellipse cx="38" cy="36" rx="7" ry="5" fill="#fff"/><circle cx="38" cy="36" r="2.5" fill="#f5a623"/><path d="M40 44 q4 -4 10 -1" stroke="#c8412c" stroke-width="4" stroke-linecap="round" fill="none"/>`+ALONG([[22,46],[25,48],[28,46]],([x,y])=>`<circle cx="${x}" cy="${y}" r="2" fill="#e8742c"/>`)+`<circle cx="48" cy="38" r="3.5" fill="${RD}"/>`);
+FART.goulash=BOWL('#b8401c',`<rect x="18" y="26" width="6" height="5" rx="1" fill="#7a2a10"/><rect x="34" y="25" width="6" height="5" rx="1" fill="#7a2a10"/><rect x="26" y="28" width="5" height="4" fill="#ffbf2f"/><rect x="42" y="28" width="5" height="4" fill="#ff8a3c"/><circle cx="30" cy="26" r="1.2" fill="#3f9d63"/>`)+`<path d="M50 4 L40 28" stroke="#9aa0aa" stroke-width="3" stroke-linecap="round"/>`;
+FART.langos=PLATE(`<path d="M12 40 Q12 28 32 28 Q52 28 52 40 Q52 48 32 48 Q12 48 12 40Z" fill="#e8a840"/><path d="M18 38 Q20 32 32 32 Q44 32 46 38 Q42 44 32 44 Q20 44 18 38Z" fill="#fff8ec"/><path d="M22 36 l4 3 M30 34 l2 4 M36 36 l4 2 M28 40 l5 1" stroke="#f5c14a" stroke-width="2" stroke-linecap="round"/>`);
+for(const k in FART)FART[k]=`<svg viewBox="0 0 64 64" aria-hidden="true">${FART[k]}</svg>`;
+const $=id=>document.getElementById(id);
+const st={par:new Set(),me:new Set(),dur:-1,bud:-1,pick:null,ppl:4};
+const opt=(name,type,val,label)=>`<div class="opt"><input type="${type}" name="${name}" id="${name}-${val}" value="${val}"><label for="${name}-${val}"><span class="box">${CHECK}</span>${label}</label></div>`;
+$('o-par').innerHTML=PAR.map(([k,l])=>opt('par','checkbox',k,l)).join('');
+$('o-me').innerHTML=ME.map(([k,l])=>opt('me','checkbox',k,l)).join('');
+$('o-dur').innerHTML=DUR.map(([l],i)=>opt('dur','radio',i,l)).join('');
+$('o-bud').innerHTML=BUD.map(([l],i)=>opt('bud','radio',i,l)).join('');
+const nights=(x)=>st.dur>=0?DUR[st.dur][1]:DUR[x.dur.indexOf(Math.max(...x.dur))][1];
+const cost=(x)=>{const n=nights(x);return{n,f:x.f,h:n*x.h,d:(n+1)*x.d,t:x.f+n*x.h+(n+1)*x.d}};
+const man=v=>`${v.toLocaleString('ko-KR')}만원`;
+function score(x){
+  let s=0,why=[];
+  for(const k of [...st.par,...st.me]){s+=x.t[k];if(x.t[k]>=2)why.push(k)}
+  if(st.dur>=0)s+=x.dur[st.dur]*3;
+  if(st.bud>=0){const [,lo,hi]=BUD[st.bud],c=cost(x).t,r=c/hi;
+    if(c<=hi)s+=(lo&&c<lo*0.7)?2:4;else if(r<=1.1)s+=1;else s-=Math.round((r-1)*12);}
+  const max=3*(st.par.size+st.me.size)+(st.dur>=0?9:0)+(st.bud>=0?4:0);
+  return{x,s,why,pct:max?Math.max(12,Math.min(99,Math.round(100*s/max))):0};
+}
+function rank(){return D.map(score).sort((a,b)=>b.s-a.s||a.x.f-b.x.f)}
+const count=()=>(st.par.size?1:0)+(st.me.size?1:0)+(st.dur>=0?1:0)+(st.bud>=0?1:0);
+function bars(code){let s=0;for(const ch of code)s=s*31+ch.charCodeAt(0);let o='';for(let i=0;i<22;i++){s=s*16807%2147483647;o+=`<i style="width:${1+s%3}px"></i>`}return o}
+function render(){
+  const R=rank(),n=count(),started=n>0;
+  $('go').disabled=n<4;
+  $('hint').textContent=n<4?`4개 항목 중 ${n}개 체크했어요. 모두 체크하면 결과를 볼 수 있어요`:'다 체크했어요! 결과를 확인해 보세요';
+  let top=st.pick?R.find(r=>r.x.c===st.pick):R[0];
+  if(!top)top=R[0];
+  const x=top.x,c=cost(x),pass=$('pass');
+  pass.className='pass'+(started?'':' empty');
+  const pos=started?Math.min(90,20+n*17):12;
+  pass.innerHTML=`<div class="main"><div class="head"><span>FAMILY PASS</span><span>체크 ${n}/4</span></div>
+    <div class="route"><div><div class="code">ICN</div><small>인천</small></div>
+    <div class="plane"><svg viewBox="0 0 24 24" style="left:${pos}%"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" transform="rotate(90 12 12)"/></svg></div>
+    <div class="to-w"><div class="code to">${started?x.c:'???'}</div><small>${started?'비행 '+x.fly:'목적지 대기 중'}</small></div></div>
+    <div class="dest">${started?x.n:'체크하면 여기 찍혀요'}</div>
+    <p class="pitch">${started?x.p:'왼쪽 체크리스트에서 하나씩 골라보세요. 체크할 때마다 추천이 바뀌어요.'}</p>
+    <div class="meta"><div>기간<b>${c.n}박 ${c.n+1}일</b></div><div>1인 예상<b>${started?'약 '+man(c.t):'-'}</b></div><div>항공 왕복<b>${started?'약 '+man(c.f):'-'}</b></div><div>비행 시간 (편도)<b>${started?x.fly:'-'}</b></div></div></div>
+    <div class="stub"><div><small>우리 가족<br>일치도</small><div class="pct">${started?top.pct+'%':'-'}</div></div><div class="bars">${bars(started?x.c:'ICN')}</div></div>`;
+  if(!started){$('detail').innerHTML='';return}
+  const fam=c.t*st.ppl;
+  const why=top.why.slice(0,6).map(k=>`<span>${LBL[k]}</span>`).join('');
+  const bud=st.bud>=0?BUD[st.bud]:null;
+  const over=bud&&c.t>bud[2];
+  const noneFit=bud&&!D.some(d=>cost(d).t<=bud[2]);
+  const durTxt=st.dur>=0?DUR[st.dur][0]:`${c.n}박 ${c.n+1}일`;
+  $('detail').innerHTML=`
+   ${over?`<div class="warn"><b>${noneFit?`1인 ${bud[0]}로는 ${durTxt} 여행이 가능한 곳이 없어요`:`예산을 약 ${man(c.t-bud[2])} 넘는 추천이에요`}</b>${noneFit?'그래서 성향이 가장 잘 맞는 곳을 보여드려요. 예산을 올리거나 기간을 줄이면 예산 안에 맞는 곳이 나와요.':'성향이 워낙 잘 맞아서 1위로 나왔어요. 비수기·특가 항공이면 예산에 가까워질 수 있어요.'}</div>`:''}
+   <div class="card"><h3>이래서 ${x.n.split(' ').pop()}</h3>${why?`<div class="why">${why}</div>`:'<p class="note" style="margin:0">성향을 더 체크하면 추천 이유가 나와요.</p>'}
+   ${st.dur>=0&&x.dur[st.dur]<2?`<p class="note">${st.dur<x.dur.indexOf(Math.max(...x.dur))?`${DUR[st.dur][0]}로는 조금 빠듯해요. 하루 이틀 더 있으면 훨씬 여유로워요.`:`${DUR[st.dur][0]}은 이곳만 둘러보기엔 길 수 있어요. 근처 도시를 같이 묶어서 다녀오는 걸 추천해요.`}</p>`:''}
+   ${x.w?`<p class="note">${x.w}</p>`:''}
+</div>
+   <div class="card"><h3>대표 관광지</h3><ul class="spots">${x.s.map((s,i)=>`<li><div class="ill ${ill(s[0])[1]}">${ART[ill(s[0])[0]]||ART.town}<span class="n">${i+1}</span></div><div><b>${s[0]}</b><p>${s[1]}</p></div></li>`).join('')}</ul></div>
+   <div class="card"><h3>대표 음식·간식</h3><ul class="spots">${(FOOD[x.c]||[]).map(f=>`<li><div class="ill ${f[3]}">${FART[f[2]]||''}</div><div><b>${f[0]}</b><p>${f[1]}</p></div></li>`).join('')}</ul></div>
+   <div class="card"><h3>대략적인 비용 (1인)</h3><table>
+    <tr><td>항공 왕복 (편도 ${x.fly})</td><td>약 ${man(c.f)}</td></tr>
+    <tr><td>숙소 ${c.n}박 (2인 1실 기준)</td><td>약 ${man(c.h)}</td></tr>
+    <tr><td>식비·교통·입장료 ${c.n+1}일</td><td>약 ${man(c.d)}</td></tr>
+    <tr class="sum"><td>1인 합계</td><td>약 ${man(c.t)}</td></tr>
+    <tr class="fam"><td>우리 가족 ${st.ppl}명</td><td>약 ${man(fam)}</td></tr></table>
+    <div class="ppl">인원 <button type="button" id="pm" aria-label="인원 줄이기">−</button><output>${st.ppl}명</output><button type="button" id="pp" aria-label="인원 늘리기">+</button></div>
+    <p class="note">2026년 기준 평시 대략적인 시세예요. 성수기·환율·숙소 등급에 따라 달라져요.</p></div>
+   <div class="card"><h3>다른 후보도 보기</h3><div class="alts">${R.slice(0,4).map(r=>`<button type="button" class="alt${r.x.c===x.c?' on':''}" data-c="${r.x.c}"><span class="c">${r.x.c}</span><span class="t">${r.x.n}</span><span class="p">${r.pct}%</span></button>`).join('')}</div>
+    <div class="acts"><button type="button" class="copy" id="copy">결과 복사해서 공유하기</button></div></div>`;
+}
+const show=res=>{$('f').hidden=res;$('result').hidden=!res;window.scrollTo({top:0});};
+$('f').addEventListener('change',e=>{
+  const i=e.target;if(!i.name)return;
+  if(i.name==='par'||i.name==='me'){i.checked?st[i.name].add(i.value):st[i.name].delete(i.value)}
+  else st[i.name]=+i.value;
+  st.pick=null;render();
+});
+$('again').addEventListener('click',()=>{$('f').reset();st.par.clear();st.me.clear();st.dur=-1;st.bud=-1;st.pick=null;render();window.scrollTo({top:0,behavior:'smooth'})});
+$('detail').addEventListener('click',async e=>{
+  const a=e.target.closest('.alt');
+  if(a){st.pick=a.dataset.c;render();$('pass').scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(e.target.closest('#pm')){st.ppl=Math.max(1,st.ppl-1);render();return}
+  if(e.target.closest('#pp')){st.ppl=Math.min(10,st.ppl+1);render();return}
+  const b=e.target.closest('#copy');
+  if(b){
+    const R=rank(),top=st.pick?R.find(r=>r.x.c===st.pick):R[0],x=top.x,c=cost(x);
+    const txt=`[엄마아빠랑 어디 가지? 체크리스트 결과]\n추천 여행지: ${x.n} (일치도 ${top.pct}%)\n${x.p}\n대표 관광지: ${x.s.map(s=>s[0]).join(', ')}\n${c.n}박 ${c.n+1}일 1인 약 ${man(c.t)} / ${st.ppl}명 약 ${man(c.t*st.ppl)}\nby 팸딱지 @fam.ddakji`;
+    let ok=false;
+    try{await navigator.clipboard.writeText(txt);ok=true}catch(err){
+      try{const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();ok=document.execCommand('copy');t.remove()}catch(e2){}
+    }
+    b.textContent=ok?'복사했어요! 카톡에 붙여넣기':'복사가 안 돼요. 화면을 캡처해 주세요';
+    setTimeout(()=>{b.textContent='결과 복사해서 공유하기'},2500);
+  }
+});
+$('go').addEventListener('click',()=>{if(count()<4)return;st.pick=null;render();show(true)});
+$('back').addEventListener('click',()=>show(false));
+render();
+}
+</script>
+</body>
+</html>
