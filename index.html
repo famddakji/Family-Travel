@@ -670,40 +670,62 @@ function render(){
     <div class="ppl">인원 <button type="button" id="pm" aria-label="인원 줄이기">−</button><output>${st.ppl}명</output><button type="button" id="pp" aria-label="인원 늘리기">+</button></div>
     <p class="note">2026년 기준 평시 대략적인 시세예요. 성수기·환율·숙소 등급에 따라 달라져요.</p></div>
    <div class="card"><h3>다른 후보도 보기</h3><div class="alts">${R.slice(0,4).map(r=>`<button type="button" class="alt${r.x.c===x.c?' on':''}" data-c="${r.x.c}"><span class="c">${r.x.c}</span><span class="t">${r.x.n}</span><span class="p">${r.pct}%</span></button>`).join('')}</div>
-    <div class="acts"><button type="button" class="copy" id="copy">결과 복사해서 공유하기</button></div></div>`;
+    <div class="acts"><button type="button" class="copy" id="copy">결과 공유하기</button></div></div>`;
   $('detail').querySelectorAll('.ill img').forEach(im=>{
     const fail=()=>{const li=im.closest('li');if(li)li.classList.add('noph');im.remove()};
     if(im.complete&&!im.naturalWidth)fail();else im.addEventListener('error',fail);
   });
 }
-const show=res=>{$('f').hidden=res;$('result').hidden=!res;window.scrollTo({top:0});};
+const SITE='https://famddakji.github.io/Family-Travel/';
+const base=()=>/github\.io$/.test(location.hostname)?location.origin+location.pathname:SITE;
+const enc=()=>{const q=[`p=${[...st.par].join(',')}`,`m=${[...st.me].join(',')}`,`d=${st.dur}`,`b=${st.bud}`,`n=${st.ppl}`];if(st.pick)q.push(`c=${st.pick}`);return q.join('&')};
+const link=()=>base()+'?'+enc();
+const setHash=h=>{try{if(/github\.io$/.test(location.hostname)||/^localhost|127\.0\.0\.1/.test(location.hostname))history.replaceState(null,'',location.pathname+(h?'?'+h:''))}catch(e){}};
+const show=res=>{$('f').hidden=res;$('result').hidden=!res;setHash(res?enc():'');window.scrollTo({top:0});};
+function load(){
+  let q=new URLSearchParams(location.search);if(!q.has('d'))q=new URLSearchParams(location.hash.slice(1));if(!q.has('d'))return;
+  const P=new Set(PAR.map(a=>a[0])),M=new Set(ME.map(a=>a[0])),tick=(n,v)=>{const i=document.querySelector(`input[name="${n}"][value="${v}"]`);if(i)i.checked=true};
+  (q.get('p')||'').split(',').filter(k=>P.has(k)).forEach(k=>{st.par.add(k);tick('par',k)});
+  (q.get('m')||'').split(',').filter(k=>M.has(k)).forEach(k=>{st.me.add(k);tick('me',k)});
+  const d=+q.get('d'),b=+q.get('b'),n=+q.get('n'),c=q.get('c');
+  if(d>=0&&d<DUR.length){st.dur=d;tick('dur',d)}
+  if(b>=0&&b<BUD.length){st.bud=b;tick('bud',b)}
+  if(n>=1&&n<=10)st.ppl=n;
+  if(c&&D.some(x=>x.c===c))st.pick=c;
+  render();if(count()===4)show(true);
+}
 $('f').addEventListener('change',e=>{
   const i=e.target;if(!i.name)return;
   if(i.name==='par'||i.name==='me'){i.checked?st[i.name].add(i.value):st[i.name].delete(i.value)}
   else st[i.name]=+i.value;
   st.pick=null;render();
 });
-$('again').addEventListener('click',()=>{$('f').reset();st.par.clear();st.me.clear();st.dur=-1;st.bud=-1;st.pick=null;render();window.scrollTo({top:0,behavior:'smooth'})});
+$('again').addEventListener('click',()=>{$('f').reset();st.par.clear();st.me.clear();st.dur=-1;st.bud=-1;st.pick=null;render();setHash('');window.scrollTo({top:0,behavior:'smooth'})});
 $('detail').addEventListener('click',async e=>{
   const a=e.target.closest('.alt');
-  if(a){st.pick=a.dataset.c;render();$('pass').scrollIntoView({behavior:'smooth',block:'start'});return}
-  if(e.target.closest('#pm')){st.ppl=Math.max(1,st.ppl-1);render();return}
-  if(e.target.closest('#pp')){st.ppl=Math.min(10,st.ppl+1);render();return}
+  if(a){st.pick=a.dataset.c;render();setHash(enc());$('pass').scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(e.target.closest('#pm')){st.ppl=Math.max(1,st.ppl-1);render();setHash(enc());return}
+  if(e.target.closest('#pp')){st.ppl=Math.min(10,st.ppl+1);render();setHash(enc());return}
   const b=e.target.closest('#copy');
   if(b){
-    const R=rank(),top=st.pick?R.find(r=>r.x.c===st.pick):R[0],x=top.x,c=cost(x);
-    const txt=`[엄마아빠랑 어디 가지? 체크리스트 결과]\n추천 여행지: ${x.n} (일치도 ${top.pct}%)\n${x.p}\n대표 관광지: ${x.s.map(s=>s[0]).join(', ')}\n${c.n}박 ${c.n+1}일 1인 약 ${man(c.t)} / ${st.ppl}명 약 ${man(c.t*st.ppl)}\nby 팸딱지 @fam.ddakji`;
+    const R=rank(),top=st.pick?R.find(r=>r.x.c===st.pick):R[0],x=top.x;
+    const txt=`우리 가족 추천 여행지는 ${x.n}!\n\n결과 자세히 보기 👉 ${link()}\n\n나도 체크해보기 👉 ${SITE}`;
+    const mobile=matchMedia('(pointer:coarse)').matches;
+    if(navigator.share&&mobile){
+      try{await navigator.share({text:txt});return}
+      catch(err){if(err&&err.name==='AbortError')return}
+    }
     let ok=false;
     try{await navigator.clipboard.writeText(txt);ok=true}catch(err){
       try{const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();ok=document.execCommand('copy');t.remove()}catch(e2){}
     }
-    b.textContent=ok?'복사했어요! 카톡에 붙여넣기':'복사가 안 돼요. 화면을 캡처해 주세요';
-    setTimeout(()=>{b.textContent='결과 복사해서 공유하기'},2500);
+    b.textContent=ok?'링크까지 복사했어요! 카톡에 붙여넣기':'복사가 안 돼요. 화면을 캡처해 주세요';
+    setTimeout(()=>{b.textContent='결과 공유하기'},2500);
   }
 });
 $('go').addEventListener('click',()=>{if(count()<4)return;st.pick=null;render();show(true)});
 $('back').addEventListener('click',()=>show(false));
-render();
+render();load();
 }
 </script>
 </body>
