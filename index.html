@@ -714,7 +714,7 @@ $('detail').addEventListener('click',async e=>{
   const b=e.target.closest('#copy');
   if(b){
     const R=rank(),top=st.pick?R.find(r=>r.x.c===st.pick):R[0],x=top.x;
-    const txt=`우리 가족 추천 여행지는 (( ${x.n} ))\n\n결과 자세히 보기 👉 ${link()}\n\n나도 체크해보기 👉 ${SITE}\n\nby 팸딱지 @fam.ddakji`;
+    const txt=`우리 가족 추천 여행지는\n(( ${x.n} ))\n\n결과 자세히 보기 👉 ${link()}\n\n나도 체크해보기 👉 ${SITE}\n\nby 팸딱지 @fam.ddakji`;
     const mobile=matchMedia('(pointer:coarse)').matches;
     if(navigator.share&&mobile){
       try{await navigator.share({text:txt});return}
