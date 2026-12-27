@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>호텔 예약 확인 메일 만들기</title>
+<meta name="description" content="빈칸만 채우면 호텔에 보낼 영어 메일이 완성돼요">
+<meta property="og:type" content="website">
+<meta property="og:title" content="호텔 예약 확인 메일 만들기">
+<meta property="og:description" content="빈칸만 채우면 호텔에 보낼 영어 메일이 완성돼요">
+<meta property="og:url" content="https://famddakji.github.io/Family-Travel/hotel-mail.html">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16120f);--ink:light-dark(#1d1916,#f5eee8);--mute:light-dark(#6d635b,#b5aaa1);--coral:light-dark(#d9401f,#ff8a70);--top:#ff5b3a;--sky:light-dark(#2d6be0,#7aa6ff);--sun:#ffcf3d;--paper:light-dark(#fff7ee,#241d18);--line:light-dark(#d9cabb,#51443b);--chip:light-dark(#faf6f2,#1f1a16)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all}
+[hidden]{display:none!important}
+.in{max-width:1080px;margin:0 auto;padding-inline:20px}
+h1,h2,.big{font-family:"Do Hyeon",Pretendard,sans-serif;font-weight:400}
+header{background:var(--top);color:#1d1916;padding-block:32px;overflow:hidden}
+header .in{position:relative}
+header svg{position:absolute;right:16px;top:50%;width:150px;transform:translateY(-50%) rotate(8deg)}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.08;margin:0 0 10px;position:relative}
+header p{margin:0;font-size:17px;max-width:24em;position:relative}
+main{padding-block:32px 40px}
+.cols{display:grid;gap:36px}
+@media(min-width:900px){.cols{grid-template-columns:1fr 1fr;align-items:start}.out{position:sticky;top:20px}}
+@media(max-width:600px){header svg{width:96px;right:8px;top:36px}}
+h2{font-size:26px;line-height:1.15;margin:0 0 14px}
+.f{margin-bottom:18px}
+.f>label:not(.chk),.lab{display:block;font-weight:700;margin-bottom:6px}
+.f small{font-weight:400;color:var(--mute);font-size:14px}
+input:not([type=checkbox]){width:100%;height:50px;font:inherit;color:inherit;background:var(--chip);border:1.5px solid var(--line);border-radius:12px;padding:0 14px;-webkit-appearance:none;appearance:none}
+input::placeholder{color:var(--mute);opacity:.75}
+input[type=date]{text-align:left}
+input[aria-invalid=true]{border-color:var(--coral);border-width:2px}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.err{color:var(--coral);font-size:14px;margin:6px 0 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.step{display:flex;align-items:center;gap:6px}
+.step button{flex:none;width:46px;height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--chip);color:inherit;font:inherit;font-size:22px;cursor:pointer}
+.step output{flex:1;text-align:center;font-weight:700;font-size:18px}
+h2.opt{margin-top:32px}
+fieldset{border:0;padding:0;margin:0 0 20px}
+legend{font-weight:700;padding:0;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+textarea{width:100%;font:inherit;color:inherit;background:var(--chip);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;resize:vertical}
+textarea::placeholder{color:var(--mute);opacity:.75}
+textarea[aria-invalid=true]{border-color:var(--coral);border-width:2px}
+.chk{display:flex;gap:9px;align-items:center;min-height:46px;padding:8px 14px 8px 11px;border:1.5px solid var(--line);border-radius:12px;background:var(--chip);cursor:pointer;line-height:1.35}
+.chk:has(input:checked){border-color:var(--coral);background:var(--paper)}
+.chk input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--coral)}
+.letter{background:var(--paper);border-radius:16px;border-top:10px solid var(--sun);padding:20px}
+.sub{border-bottom:1.5px dashed var(--line);padding-bottom:12px;margin-bottom:14px}
+.sub span{display:block;color:var(--mute);font-size:14px}
+.txt{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;font-size:15.5px;user-select:text;-webkit-user-select:text}
+mark{background:var(--sun);color:#1d1916;border-radius:4px;padding:0 4px}
+.btns{display:grid;gap:10px;margin-top:16px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:14px;border:1.5px solid var(--line);background:var(--chip);color:var(--ink);font:inherit;font-weight:700;font-size:17px;cursor:pointer;text-decoration:none;padding:8px 14px;text-align:center}
+.btn.main{background:var(--top);border-color:var(--top);color:#1d1916}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.msg{min-height:26px;margin:10px 0 0;font-weight:700;text-align:center}
+.msg.bad{color:var(--coral)}
+details{margin-top:14px;border:1.5px solid var(--line);border-radius:14px;padding:12px 16px}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+details .txt{margin-top:10px;color:var(--mute)}
+.tips{margin-top:40px;border-top:1.5px solid var(--line);padding-top:28px}
+.tips ul{margin:0;padding-left:20px;max-width:44em}
+.tips li{margin-bottom:8px}
+.follow{margin-top:28px;padding:22px 20px;border-radius:18px;background:var(--paper);text-align:center}
+.follow p{margin:0 0 12px;font:400 22px/1.2 "Do Hyeon",Pretendard,sans-serif}
+.fbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:12px 26px;border-radius:14px;background:linear-gradient(90deg,#f58529,#dd2a7b 55%,#8134af);color:#fff;font-weight:700;font-size:17px;text-decoration:none}
+.fbtn svg{width:22px;height:22px}
+@media(max-width:600px){.fbtn{width:100%}}
+.safe{color:var(--mute);font-size:14px;margin:0 0 20px}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <svg viewBox="0 0 150 110" aria-hidden="true"><rect x="5" y="10" width="140" height="92" rx="10" fill="#fff7ee"/><path d="M8 16 L75 66 L142 16" fill="none" stroke="#1d1916" stroke-width="4" stroke-linejoin="round"/><circle cx="75" cy="66" r="15" fill="#ffcf3d"/><path d="M68 66 l5 6 l10 -11" fill="none" stroke="#1d1916" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <h1>호텔 예약 확인<br>메일 만들기</h1>
+  <p>빈칸만 채우면 영어 메일이 완성돼요. 복사해서 호텔에 보내세요.</p>
+</div></header>
+
+<main class="in">
+<div class="cols">
+<form id="form" autocomplete="off" novalidate>
+  <h2>예약 정보 입력하기</h2>
+  <p class="safe">적은 내용은 저장되지 않고, 어디로도 보내지 않아요. 페이지를 닫으면 사라져요.</p>
+  <div class="f"><label for="name">영어 이름 <small>여권·예약과 똑같이</small></label><input id="name" placeholder="HONG GILDONG" autocapitalize="characters" spellcheck="false"><p class="err" id="e-name" hidden></p></div>
+  <div class="f"><label for="hotel">호텔 이름 <small>영어로</small></label><input id="hotel" placeholder="ABC Hotel" spellcheck="false"><p class="err" id="e-hotel" hidden></p></div>
+  <div class="f"><label for="num">예약 번호</label><input id="num" placeholder="123456789" autocapitalize="characters" spellcheck="false"><p class="err" id="e-num" hidden></p></div>
+  <div class="two">
+    <div class="f"><label for="din">체크인</label><input id="din" type="date"></div>
+    <div class="f"><label for="dout">체크아웃</label><input id="dout" type="date"></div>
+  </div>
+  <p class="err" id="e-date" style="margin:-10px 0 16px" hidden></p>
+  <div class="f"><label for="room">객실 이름 <small>예약 내역에 적힌 영어 그대로</small></label><input id="room" placeholder="Deluxe Twin Room" spellcheck="false"><p class="err" id="e-room" hidden></p></div>
+  <div class="two">
+    <div class="f"><span class="lab">객실 수</span><div class="step"><button type="button" data-k="rooms" data-d="-1" aria-label="객실 수 줄이기">−</button><output id="rooms">1</output><button type="button" data-k="rooms" data-d="1" aria-label="객실 수 늘리기">+</button></div></div>
+    <div class="f"><span class="lab">총 인원</span><div class="step"><button type="button" data-k="guests" data-d="-1" aria-label="인원 줄이기">−</button><output id="guests">2</output><button type="button" data-k="guests" data-d="1" aria-label="인원 늘리기">+</button></div></div>
+  </div>
+  <h2 class="opt">요청·문의 추가하기</h2>
+  <p class="safe">체크하면 메일에 영어 문장이 들어가요. 꼭 필요한 것만 3~4개 고르면 답장받기 좋아요.</p>
+  <div id="opts"></div>
+  <div class="f"><label for="etc">직접 쓰기 <small>선택, 영어로</small></label><textarea id="etc" rows="3" placeholder="Is there a laundry room in the hotel?"></textarea><p class="err" id="e-etc" hidden></p></div>
+  <div class="f"><label for="to">호텔 메일 주소 <small>선택, 메일 앱으로 열 때 써요</small></label><input id="to" type="email" inputmode="email" placeholder="info@hotel.com" spellcheck="false"><p class="err" id="e-to" hidden></p></div>
+</form>
+
+<section class="out" aria-label="완성된 메일">
+  <h2>완성된 메일</h2>
+  <div class="letter">
+    <div class="sub"><span>제목</span><div class="txt" id="subject"></div></div>
+    <div class="txt" id="body"></div>
+  </div>
+  <div class="btns">
+    <button type="button" class="btn main" id="c-body">본문 복사하기</button>
+    <button type="button" class="btn dark" id="c-sub">제목 복사하기</button>
+    <button type="button" class="btn" id="open">메일 앱으로 열기</button>
+  </div>
+  <p class="msg" id="msg" role="status"></p>
+  <details><summary>한국어로는 이런 뜻이에요</summary><div class="txt" id="ko"></div></details>
+</section>
+</div>
+
+<section class="tips">
+  <h2>보내기 전후로 확인하세요</h2>
+  <ul>
+    <li>메일 주소는 예약 사이트 말고 호텔 공식 홈페이지에서 찾는 게 좋아요.</li>
+    <li>답장이 오면 날짜, 객실 이름, 인원이 예약과 맞는지 꼭 비교해 보세요.</li>
+    <li>높은 층이나 커넥팅룸 같은 건 요청이라, 호텔 사정에 따라 안 될 수도 있어요.</li>
+    <li>받은 답장은 캡처해 두면 체크인할 때 바로 보여줄 수 있어요.</li>
+  </ul>
+  <div class="follow">
+    <p>가족 여행 정보가 더 필요하면</p>
+    <a class="fbtn" href="https://www.instagram.com/fam.ddakji?evlk=cGRhd2xyOHNkYXN5" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="#fff" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2" fill="#fff"/></svg>
+      @fam.ddakji 팔로우하기
+    </a>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const n={rooms:1,guests:2}, MAX={rooms:9,guests:20};
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const HAN=/[ㄱ-ㅎㅏ-ㅣ가-힣]/;
+const v=id=>$(id).value.trim();
+const en=s=>{const[y,m,d]=s.split('-');return `${MON[m-1]} ${+d}, ${y}`};
+const kr=s=>{const[y,m,d]=s.split('-');return `${y}년 ${+m}월 ${+d}일`};
+// 요청·문의 후보: [버튼 글자, 영어 문장, 한국어 뜻, 객실 2개 이상일 때만 보이기]
+// {we} {We} {our}는 인원이 1명이면 I / I / my로 바뀜
+const OPTS=[
+['방 요청','r',[
+  ['같은 층, 가까운 방','If possible, could {we} have rooms close to each other on the same floor?','가능하면 같은 층의 가까운 방으로 부탁드려요.',1],
+  ['커넥팅룸','{We} would like to request connecting rooms, if available. Please let me know if the booked room types can be connected.','가능하면 커넥팅룸으로 부탁드려요. 예약한 객실끼리 연결되는지도 알려 주세요.',1],
+  ['트윈 침대 (침대 2개)','If possible, could {we} have a room with two separate beds?','가능하면 침대가 2개로 나뉜 방으로 부탁드려요.'],
+  ['더블 침대 (큰 침대 1개)','If possible, could {we} have a room with one large bed?','가능하면 큰 침대 1개인 방으로 부탁드려요.'],
+  ['금연실','Please arrange a non-smoking room.','금연실로 부탁드려요.'],
+  ['높은 층','If possible, could {we} have a room on a high floor?','가능하면 높은 층으로 부탁드려요.'],
+  ['조용한 방','If possible, could {we} have a quiet room away from the elevator and the street?','가능하면 엘리베이터와 도로에서 떨어진 조용한 방으로 부탁드려요.'],
+  ['전망 좋은 방','If possible, could {we} have a room with a nice view?','가능하면 전망 좋은 방으로 부탁드려요.'],
+  ['엘리베이터 가까운 방','If possible, could {we} have a room near the elevator? {who} difficulty walking long distances.','가능하면 엘리베이터 가까운 방으로 부탁드려요. {누가}']]],
+['도착·출발','r',[
+  ['밤늦게 도착해요','{We} expect to arrive late at night. Please keep the reservation until {we} arrive.','밤늦게 도착할 예정이에요. 도착할 때까지 예약을 유지해 주세요.'],
+  ['얼리 체크인','Is early check-in possible? If there is an extra charge, please let me know the cost.','얼리 체크인이 되나요? 추가 요금이 있으면 알려 주세요.'],
+  ['레이트 체크아웃','Is late check-out possible? If there is an extra charge, please let me know the cost.','레이트 체크아웃이 되나요? 추가 요금이 있으면 알려 주세요.'],
+  ['짐 보관','Could {we} leave {our} luggage at the hotel before check-in and after check-out?','체크인 전과 체크아웃 후에 짐을 맡길 수 있나요?']]],
+['요금 문의','q',[
+  ['조식 포함인지','Is breakfast included in {our} reservation? If not, how much is it per person?','예약에 조식이 포함되어 있나요? 아니면 1인당 얼마인가요?'],
+  ['보증금','Is a deposit required at check-in? If so, how much is it, and can it be paid by card?','체크인할 때 보증금이 필요한가요? 얼마이고, 카드로 낼 수 있나요?'],
+  ['현장에서 더 내는 돈','Are there any additional taxes or fees to be paid at the hotel?','호텔에서 추가로 내야 하는 세금이나 요금이 있나요?'],
+  ['엑스트라 베드','Is it possible to add an extra bed? If so, how much does it cost per night?','엑스트라 베드를 추가할 수 있나요? 1박에 얼마인가요?']]],
+['시설·서비스 문의','q',[
+  ['공항 셔틀·픽업','Do you offer an airport shuttle or pick-up service? If so, how can {we} book it, and how much does it cost?','공항 셔틀이나 픽업 서비스가 있나요? 예약 방법과 요금을 알려 주세요.'],
+  ['수영장·부대시설','Which hotel facilities, such as the pool and gym, will be open during {our} stay? Are they free for guests?','묵는 동안 수영장, 헬스장 같은 시설을 이용할 수 있나요? 투숙객은 무료인가요?'],
+  ['욕조','Does {our} room have a bathtub?','예약한 방에 욕조가 있나요?'],
+  ['칫솔·어메니티','Are toothbrushes, toothpaste, and slippers provided in the room?','객실에 칫솔, 치약, 슬리퍼가 있나요?'],
+  ['전기포트·냉장고','Is there an electric kettle and a refrigerator in the room?','객실에 전기포트와 냉장고가 있나요?'],
+  ['세탁','Is there a coin laundry or a laundry service at the hotel?','호텔에 코인 세탁기나 세탁 서비스가 있나요?'],
+  ['주차','Is parking available at the hotel? If so, how much does it cost, and do {we} need to reserve a space?','호텔에 주차할 수 있나요? 요금과 예약이 필요한지 알려 주세요.'],
+  ['아기 침대','Could you provide a baby cot? If there is an extra charge, please let me know the cost.','아기 침대를 받을 수 있나요? 추가 요금이 있으면 알려 주세요.']]]
+];
+const boxes=[];
+OPTS.forEach(([title,kind,items])=>{
+  const fs=document.createElement('fieldset'),lg=document.createElement('legend'),ch=document.createElement('div');
+  lg.textContent=title;ch.className='chips';fs.append(lg,ch);
+  items.forEach(([label,e,k,multi])=>{
+    const l=document.createElement('label'),c=document.createElement('input');
+    l.className='chk';c.type='checkbox';l.append(c,label);ch.append(l);boxes.push({l,c,e,k,multi,kind});
+  });
+  $('opts').append(fs);
+});
+const OPEN='\u0001',CLOSE='\u0002'; // 아직 안 채운 칸 표시
+
+function build(){
+  const g=(id,ph)=>v(id)||OPEN+ph+CLOSE;
+  const date=(id,ph,f)=>v(id)?f(v(id)):OPEN+ph+CLOSE;
+  const nm=g('name','영어 이름'),ho=g('hotel','호텔 이름'),no=g('num','예약 번호'),rm=g('room','객실 이름');
+  const i=date('din','체크인',en),o=date('dout','체크아웃',en),ik=date('din','체크인',kr),ok=date('dout','체크아웃',kr);
+  const one=n.guests<2,W={'{we}':one?'I':'we','{We}':one?'I':'We','{our}':one?'my':'our','{who}':one?'I have':'One of the guests has','{누가}':one?'제가 오래 걷기 힘들어요.':'오래 걷기 힘든 일행이 있어요.'};
+  const on=k=>boxes.filter(b=>b.kind===k&&b.c.checked&&!(b.multi&&n.rooms<2));
+  const eng=k=>on(k).map(b=>b.e.replace(/\{\w+\}/g,m=>W[m])),kor=k=>on(k).map(b=>b.k.replace('{누가}',W['{누가}']));
+  const etc=v('etc').split('\n').map(x=>x.trim()).filter(Boolean);
+  const list=(head,a)=>a.length?`\n\n${head}\n`+a.map(x=>'- '+x).join('\n'):'';
+  const addEn=list('I would also like to make the following requests:',eng('r'))+list('I also have a few questions:',eng('q'))+(etc.length?'\n\n'+etc.join('\n'):'');
+  const addKo=list('추가로 요청드려요.',kor('r'))+list('궁금한 점도 있어요.',kor('q'))+(etc.length?'\n\n(직접 쓴 내용)\n'+etc.join('\n'):'');
+  return{
+    // 같은 해면 연도는 한 번만: May 1 - May 4, 2027
+    subject:`Reservation Confirmation - ${nm}, ${v('din')&&v('din').slice(0,4)===v('dout').slice(0,4)?i.split(',')[0]:i} - ${o}`,
+    body:`Dear ${ho},
+
+My name is ${nm}, and I will be staying at your hotel from ${i} to ${o}.
+I would like to double-check that my reservation is confirmed.
+
+Name: ${nm}
+Reservation number: ${no}
+Check-in: ${i}
+Check-out: ${o}
+Room type: ${rm}
+Number of rooms: ${n.rooms}
+Number of guests: ${n.guests}
+
+Could you please confirm that all the details above, including the room type and number of guests, are correct?${addEn}
+
+Thank you for your assistance. I look forward to hearing from you.
+
+Best regards,
+${nm}`,
+    ko:`${ho} 담당자님께
+
+저는 ${ik}부터 ${ok}까지 묵을 예정인 ${nm}입니다.
+예약이 확정되었는지 다시 한번 확인하고 싶어요.
+
+이름: ${nm}
+예약 번호: ${no}
+체크인: ${ik}
+체크아웃: ${ok}
+객실: ${rm}
+객실 수: ${n.rooms}개
+인원: ${n.guests}명
+
+객실 종류와 인원을 포함해 위 내용이 모두 맞는지 확인해 주시겠어요?${addKo}
+
+도와주셔서 감사합니다. 답장 기다릴게요.
+
+${nm} 드림`};
+}
+function show(el,s){ // 입력한 글자는 항상 글자로만 넣기
+  el.textContent='';
+  s.split(/(\u0001[^\u0002]*\u0002)/).forEach(p=>{
+    if(p[0]===OPEN){const m=document.createElement('mark');m.textContent=p.slice(1,-1);el.append(m)}
+    else el.append(p);
+  });
+}
+function setErr(id,text,inputs){
+  $('e-'+id).textContent=text;$('e-'+id).hidden=!text;
+  (inputs||[id]).forEach(x=>text?$(x).setAttribute('aria-invalid','true'):$(x).removeAttribute('aria-invalid'));
+}
+const REQ=[['name','영어 이름'],['hotel','호텔 이름'],['num','예약 번호'],['din','체크인'],['dout','체크아웃'],['room','객실 이름']];
+function errors(){
+  const bad=[];
+  ['name','hotel','num','room','etc'].forEach(id=>{const h=HAN.test(v(id));setErr(id,h?'영어로 적어 주세요. 호텔에서 한글을 못 읽을 수 있어요.':'');if(h)bad.push(id)});
+  const d=v('din')&&v('dout')&&v('dout')<=v('din');
+  setErr('date',d?'체크아웃은 체크인보다 뒤 날짜여야 해요.':'',['din','dout']);if(d)bad.push('dout');
+  const t=v('to')&&!/^[^\s@?&,;]+@[^\s@?&,;]+\.[^\s@?&,;]+$/.test(v('to'));
+  if(!t)setErr('to','');
+  return{bad,mail:t};
+}
+function render(){
+  $('rooms').textContent=n.rooms;$('guests').textContent=n.guests;boxes.forEach(b=>{if(b.multi)b.l.hidden=n.rooms<2});
+  const b=build();show($('subject'),b.subject);show($('body'),b.body);show($('ko'),b.ko);errors();
+  $('msg').textContent='';
+}
+function say(t,bad){$('msg').textContent=t;$('msg').className='msg'+(bad?' bad':'')}
+function ready(){
+  const miss=REQ.filter(([id])=>!v(id));
+  if(miss.length){say('아직 비어 있어요: '+miss.map(x=>x[1]).join(', '),1);$(miss[0][0]).focus();return false}
+  const e=errors();
+  if(e.bad.length){say('빨간 글씨로 표시된 칸을 고쳐 주세요',1);$(e.bad[0]).focus();return false}
+  return true;
+}
+async function copy(text){
+  try{await navigator.clipboard.writeText(text);return true}catch(_){
+    const a=document.createElement('textarea');a.value=text;a.readOnly=true;a.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';
+    document.body.append(a);a.select();a.setSelectionRange(0,text.length);
+    let ok=false;try{ok=document.execCommand('copy')}catch(_){}
+    a.remove();return ok;
+  }
+}
+async function doCopy(key,done){
+  if(!ready())return;
+  (await copy(build()[key]))?say(done):say('복사가 안 됐어요. 위 글을 길게 눌러 직접 복사해 주세요.',1);
+}
+$('c-body').onclick=()=>doCopy('body','본문을 복사했어요. 메일에 붙여넣으세요!');
+$('c-sub').onclick=()=>doCopy('subject','제목을 복사했어요!');
+$('open').onclick=()=>{
+  if(!ready())return;
+  if(errors().mail){setErr('to','메일 주소를 다시 확인해 주세요.');$('to').focus();say('메일 주소를 다시 확인해 주세요',1);return}
+  const b=build();
+  say('메일 앱이 안 열리면 복사하기를 눌러 주세요');
+  location.href='mailto:'+v('to')+'?subject='+encodeURIComponent(b.subject)+'&body='+encodeURIComponent(b.body.replace(/\n/g,'\r\n'));
+};
+document.querySelectorAll('.step button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;n[k]=Math.min(MAX[k],Math.max(1,n[k]+ +b.dataset.d));render()});
+$('form').addEventListener('input',render);
+$('form').addEventListener('change',render);
+$('form').addEventListener('submit',e=>e.preventDefault());
+render();
+}
+</script>
+</body>
+</html>
